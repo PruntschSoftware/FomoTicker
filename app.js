@@ -8,6 +8,7 @@ import { qrRows } from './qr.js';
 import { verifyWebhook } from './stripe.js';
 import { pickLang } from './watchlist-page.js';
 import { euKey, ISIN_RE, labelFromName, parseEuKey } from './eu.js';
+import { tickerLang, tickerPage } from './ticker-page.js';
 
 const MAX_BODY = 64 * 1024;
 
@@ -128,6 +129,7 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
   const codeLimit = createLimiter(60, 60 * 60 * 1000);
   const priceLimit = createLimiter(120, 60 * 1000);
   const logoLimit = createLimiter(600, 60 * 1000);
+  const wantLimit = createLimiter(1, 24 * 60 * 60 * 1000); // "Will ich haben": 1 Klick pro IP und Tag (nur im Speicher)
   const tgListed = new Map(); // isin -> { at, ok }
   const logos = new Map();    // "s/NVDA" | "i/DE…" -> { at, body: Buffer | null }
   const shortUrl = (cfg.displayUrl || cfg.publicUrl).replace(/^https?:\/\//, '').replace(/\/+$/, '');
@@ -274,9 +276,17 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
       social.pages = v.page || 0; // Aufrufe der Watchlist-Seite
       social.cards = v.card || 0; // Social-Karte gesehen (nach dem Speichern)
     }
+    // Ticker-Testlauf (/ticker): Aufrufe, "Will ich haben"-Klicks, Klicks auf die Social-Links
+    const t = await readCounters(pool, 'ticker_').catch(() => ({}));
+    const ticker = {
+      views: t.view || 0,
+      wants: t.want || 0,
+      clicks: { tiktok: t.click_tiktok || 0, instagram: t.click_instagram || 0, youtube: t.click_youtube || 0 },
+    };
     return {
       at: new Date().toISOString(),
       social,
+      ticker,
       devices: d,
       models: models.map((r) => ({ k: modelName(r.part_number), n: r.n })),
       languages: br.languages,
@@ -519,6 +529,13 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
           return await handlePrices(req, res, url);
         case 'GET /api/stats':
           return await handleStats(req, res, url);
+        case 'GET /ticker':
+          bumpCounter(pool, 'ticker_view').catch(() => {});
+          return html(res, 200, tickerPage(cfg, { lang: tickerLang(req.headers['accept-language']) }));
+        case 'POST /ticker/want':
+          // Kein Formular, keine Daten: nur zählen. Header gegen simple Bots, IP nur flüchtig fürs Limit.
+          if (req.headers['x-ticker'] === '1' && wantLimit(clientIp(req))) bumpCounter(pool, 'ticker_want').catch(() => {});
+          return send(res, 204, '', 'text/plain');
         case 'GET /stats':
           if (!keyOk(url)) return json(res, 404, { error: 'nicht gefunden' });
           return html(res, 200, statsPage({ appName: cfg.appName }));
@@ -542,7 +559,9 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
           if (go && req.method === 'GET') {
             const target = cfg.social?.name ? cfg.social.links?.[go[1]] : '';
             if (!target) return json(res, 404, { error: 'nicht gefunden' });
-            bumpCounter(pool, `social_click_${go[1]}`).catch(() => {});
+            // Klicks von der Ticker-Seite getrennt zählen, damit die Klickrate der Watchlist-Karte stimmt
+            const src = url.searchParams.get('src') === 'ticker' ? 'ticker_click_' : 'social_click_';
+            bumpCounter(pool, `${src}${go[1]}`).catch(() => {});
             res.writeHead(302, { Location: target, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
             return res.end();
           }
