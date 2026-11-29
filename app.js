@@ -122,6 +122,39 @@ export function sourceLabel(src) {
 
 const VENUE_OF = (k) => parseEuKey(k)?.venue || (String(k).includes('@') ? 'EX' : 'US');
 
+// Demo-Kurs für Videoaufnahmen: "NVDA@DEMO" zeigt auf Geräten "NVDA" und springt alle 5 s in
+// realistischer Spanne (höchstens ca. ±2 %) um den echten letzten Kurs. Nur wer den Schlüssel
+// bewusst in seine Liste setzt, bekommt ihn; echte Kurse bleiben unberührt.
+export const DEMO_RE = /^([A-Z0-9.\-]{1,12})@DEMO$/;
+const DEMO_STEP_MS = 5000;
+const DEMO_FALLBACK = 180;
+function demoNoise(b) {
+  const h = Math.sin(b * 12.9898 + 78.233) * 43758.5453;
+  return (h - Math.floor(h)) * 2 - 1; // -1 … 1, fest je 5-s-Takt
+}
+export function demoQuote(base, now = Date.now()) {
+  const b = Math.floor(now / DEMO_STEP_MS);
+  const off = 0.009 * Math.sin(b / 11.3) + 0.004 * Math.sin(b / 3.7 + 1.3) + 0.0015 * demoNoise(b);
+  const last = Array.isArray(base) && base[0] > 0 ? base[0] : DEMO_FALLBACK;
+  const prev = Array.isArray(base) && base[6] > 0 ? base[6] : last / 1.012;
+  const price = Math.round(last * (1 + off) * 100) / 100;
+  const ch = Math.round((price - prev) * 100) / 100;
+  const pct = Math.round(((price / prev) - 1) * 10000) / 100;
+  return [price, ch, pct, prev, Math.max(price, last), Math.min(price, last), prev, 'NVIDIA (Demo)', 0, 0, ''];
+}
+/** Kurse holen, Demo-Schlüssel dabei über den echten Basiswert simulieren */
+async function getWithDemo(quotes, keys) {
+  const demo = keys.filter((k) => DEMO_RE.test(k));
+  if (!demo.length) return quotes.get(keys);
+  const bases = demo.map((k) => k.match(DEMO_RE)[1]);
+  const real = keys.filter((k) => !DEMO_RE.test(k));
+  const raw = await quotes.get([...new Set([...real, ...bases])]).catch(() => ({}));
+  const out = {};
+  for (const k of real) if (raw[k]) out[k] = raw[k];
+  demo.forEach((k, i) => { out[k] = demoQuote(raw[bases[i]]); });
+  return out;
+}
+
 export function createApp({ cfg, pool, quotes, series = null, directory = null, eu = null, stripe, log = console }) {
   const registerLimit = createLimiter(20, 60 * 60 * 1000);
   const activateLimit = createLimiter(30, 60 * 60 * 1000);
@@ -203,11 +236,11 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
 
     // Kurse und Charts gleichzeitig holen (beide warten bei zu alten Werten kurz auf frische)
     const serP = series && url.searchParams.get('sp') !== '0'
-      ? series.get(symbols).catch(() => ({}))
+      ? series.get(symbols.filter((k) => !DEMO_RE.test(k))).catch(() => ({}))
       : Promise.resolve({});
     let raw;
     try {
-      raw = await quotes.get(symbols);
+      raw = await getWithDemo(quotes, symbols);
     } catch (err) {
       log.error('Kursabruf fehlgeschlagen:', err.message);
       return json(res, 502, { error: 'Datenquelle nicht erreichbar' });
@@ -455,8 +488,8 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
     const keys = parseSymbols(url.searchParams.get('k'), cfg.maxSymbols);
     if (!keys.length) return json(res, 200, { q: {} });
     const [raw, ser] = await Promise.all([
-      quotes.get(keys).catch(() => ({})),
-      series ? series.get(keys).catch(() => ({})) : {},
+      getWithDemo(quotes, keys).catch(() => ({})),
+      series ? series.get(keys.filter((k) => !DEMO_RE.test(k))).catch(() => ({})) : {},
     ]);
     const q = {};
     for (const k of keys) {
