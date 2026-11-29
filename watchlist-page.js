@@ -22,6 +22,7 @@ export const T = {
     codeIntro: 'Gib den Code ein, den deine Uhr zeigt (ganz unten in der Liste: „+ Aktien wählen“).',
     codeLabel: 'Code von der Uhr', next: 'Weiter', notFound: 'Code nicht gefunden. Bitte auf der Uhr prüfen.',
     socialKicker: 'Täglich neu · Börsen-News', socialText: 'Was die Märkte heute bewegt und warum – kurz erklärt, ohne Hype. Videos auf Englisch.', socialCta: 'Folgen',
+    tpKicker: 'Neu · E-Paper', tpTitle: 'E-Paper-Aktienticker', tpText: 'Deine Watchlist auf dem Schreibtisch – auf einen Blick, ohne App. Geplanter Preis 44,99 €.', tpCta: 'Ansehen', tpClose: 'Schließen',
   },
   en: {
     title: 'Watchlist', codeTitle: 'Your watch code', search: 'Search stocks or ETFs …',
@@ -37,6 +38,7 @@ export const T = {
     codeIntro: 'Enter the code shown on your watch (at the end of the list: “+ Choose stocks”).',
     codeLabel: 'Code from your watch', next: 'Continue', notFound: 'Code not found. Please check your watch.',
     socialKicker: 'New every day · Market news', socialText: 'What is moving the markets today and why – explained in short videos. No hype.', socialCta: 'Follow',
+    tpKicker: 'New · E-Paper', tpTitle: 'E-Paper Stock Ticker', tpText: 'Your watchlist on your desk – at a glance, no app. Planned price €44.99.', tpCta: 'Take a look', tpClose: 'Close',
   },
   fr: {
     title: 'Watchlist', codeTitle: 'Code de votre montre', search: 'Rechercher une action ou un ETF …',
@@ -52,6 +54,7 @@ export const T = {
     codeIntro: 'Saisissez le code affiché sur la montre (en bas de la liste : « + Choisir les actions »).',
     codeLabel: 'Code de la montre', next: 'Continuer', notFound: 'Code introuvable. Vérifiez sur la montre.',
     socialKicker: 'Chaque jour · Actu des marchés', socialText: 'Ce qui fait bouger les marchés aujourd’hui et pourquoi – en courtes vidéos en anglais. Sans battage.', socialCta: 'Suivre',
+    tpKicker: 'Nouveau · E-Paper', tpTitle: 'Ticker boursier E-Paper', tpText: 'Ta watchlist sur ton bureau – en un coup d’œil, sans appli. Prix prévu 44,99 €.', tpCta: 'Découvrir', tpClose: 'Fermer',
   },
   es: {
     title: 'Watchlist', codeTitle: 'Código de tu reloj', search: 'Buscar acciones o ETF …',
@@ -67,6 +70,7 @@ export const T = {
     codeIntro: 'Introduce el código que muestra el reloj (al final de la lista: «+ Elegir acciones»).',
     codeLabel: 'Código del reloj', next: 'Continuar', notFound: 'Código no encontrado. Compruébalo en el reloj.',
     socialKicker: 'Cada día · Noticias de mercado', socialText: 'Qué mueve hoy los mercados y por qué – en vídeos cortos en inglés. Sin exageraciones.', socialCta: 'Seguir',
+    tpKicker: 'Nuevo · E-Paper', tpTitle: 'Ticker bursátil E-Paper', tpText: 'Tu watchlist en tu escritorio – de un vistazo, sin app. Precio previsto 44,99 €.', tpCta: 'Ver', tpClose: 'Cerrar',
   },
   it: {
     title: 'Watchlist', codeTitle: 'Codice dell’orologio', search: 'Cerca azioni o ETF …',
@@ -82,6 +86,7 @@ export const T = {
     codeIntro: 'Inserisci il codice mostrato sull’orologio (in fondo alla lista: «+ Scegli titoli»).',
     codeLabel: 'Codice dell’orologio', next: 'Continua', notFound: 'Codice non trovato. Controlla l’orologio.',
     socialKicker: 'Ogni giorno · Notizie di mercato', socialText: 'Cosa muove oggi i mercati e perché – in brevi video in inglese. Senza clamore.', socialCta: 'Segui',
+    tpKicker: 'Novità · E-Paper', tpTitle: 'Ticker azionario E-Paper', tpText: 'La tua watchlist sulla scrivania – a colpo d’occhio, senza app. Prezzo previsto 44,99 €.', tpCta: 'Scopri', tpClose: 'Chiudi',
   },
 };
 
@@ -179,6 +184,19 @@ select.venue{padding-right:20px;background-image:linear-gradient(45deg,transpare
 .social.flash{animation:socflash 1.2s ease-out}
 @keyframes socflash{0%{transform:scale(1)}20%{transform:scale(1.02);box-shadow:0 0 0 6px rgba(46,229,157,.25),0 8px 28px rgba(46,229,157,.2)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.social .av::after,.social.flash{animation:none}}
+.tpop{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;width:min(440px,calc(100% - 24px));transform:translate(-50%,140%);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .25s;border-radius:16px;padding:1px;background:linear-gradient(135deg,#2ee59d,#2fb6ff 45%,#ff2d6f);box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.tpop.show{transform:translate(-50%,0);opacity:1}
+.tpop .in{display:flex;gap:12px;align-items:center;border-radius:15px;padding:12px 12px 12px 14px;background:var(--panel)}
+.tpop .epd{flex:none;width:58px;height:40px;border-radius:6px;background:#e9e6dc;color:#111;display:grid;place-items:center;font:700 11px/1 ui-monospace,monospace;box-shadow:inset 0 0 0 3px #2a2d33}
+.tpop .tx{flex:1;min-width:0}
+.tpop .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:600}
+.tpop .n{font-weight:750;font-size:15px;line-height:1.2;margin-top:1px}
+.tpop p{margin:3px 0 0;font-size:12.5px;line-height:1.4;color:#b9c2d0}
+.tpop .cta{flex:none;text-decoration:none;color:#06210f;background:var(--accent);border-radius:11px;padding:10px 12px;font-size:13.5px;font-weight:700;white-space:nowrap}
+.tpop .x{position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;border:1px solid #2a2f38;background:#161a21;color:#b9c2d0;font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.tpop .cta:focus-visible,.tpop .x:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (max-width:380px){.tpop .epd{display:none}}
+@media (prefers-reduced-motion:reduce){.tpop{transition:none}}
 .help{margin-top:8px;font-size:12.5px;color:var(--faint);text-align:center}
 @media (max-width:480px){.spark{display:none}.res .sub{font-size:12px}.item{gap:8px;padding:9px 6px 9px 4px}.grip{width:16px}.item .logo{width:32px;height:32px;border-radius:9px;font-size:13px}.acts [data-act=up]{display:none}.icon{width:30px}.px{min-width:66px}.item .sym{flex-direction:column;align-items:flex-start;gap:0}.item .name{font-size:12.5px;max-width:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -249,6 +267,20 @@ function client(CFG) {
     socialCard.classList.remove('flash'); void socialCard.offsetWidth; socialCard.classList.add('flash');
   }
 
+  // Ticker-Hinweis: kurzes Popup, einmal pro Besucher (nach dem ersten Speichern oder nach 6 s), schließt sich nach 15 s
+  const tpop = document.getElementById('tpop');
+  function showTpop() {
+    if (!tpop || showTpop.done) return;
+    showTpop.done = true;
+    try { if (localStorage.getItem('nf_tpop')) return; localStorage.setItem('nf_tpop', '1'); } catch { /* ohne Speicher: trotzdem einmal pro Aufruf */ }
+    tpop.hidden = false; void tpop.offsetWidth; tpop.classList.add('show');
+    try { navigator.sendBeacon('/ticker/pop'); } catch { /* egal */ }
+    const hide = () => { tpop.classList.remove('show'); setTimeout(() => { tpop.hidden = true; }, 400); };
+    tpop.querySelector('.x').addEventListener('click', hide);
+    setTimeout(hide, 15000);
+  }
+  if (tpop) setTimeout(showTpop, 6000);
+
   async function save() {
     try {
       const r = await fetch('/api/watchlist/' + CODE, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }) });
@@ -257,6 +289,7 @@ function client(CFG) {
       if (Array.isArray(d.items)) items = d.items;
       showToast('<b>✓</b> ' + esc(L.saved), 'ok');
       revealSocial();
+      setTimeout(showTpop, 1200);
     } catch {
       showToast('<b>!</b> ' + esc(L.saveFail), 'err');
     }
@@ -488,6 +521,19 @@ function socialBlock(cfg, L) {
   </aside>`;
 }
 
+/** Kurzes Popup mit Hinweis auf den E-Paper-Ticker (/ticker); nur mit gesetztem Markennamen */
+function tickerPopup(cfg, L) {
+  if (!cfg.social?.name || !L.tpTitle) return '';
+  return `<aside class="tpop" id="tpop" hidden aria-label="${esc(L.tpTitle)}">
+    <div class="in">
+      <span class="epd" aria-hidden="true">NVDA</span>
+      <div class="tx"><div class="k">${esc(L.tpKicker)}</div><div class="n">${esc(L.tpTitle)}</div><p>${esc(L.tpText)}</p></div>
+      <a class="cta" href="/ticker?src=w" target="_blank" rel="noopener">${esc(L.tpCta)}</a>
+    </div>
+    <button class="x" type="button" aria-label="${esc(L.tpClose)}">×</button>
+  </aside>`;
+}
+
 export function watchlistPage(cfg, { code, max, lang = 'en' }) {
   const L = T[lang] || T.en;
   const data = JSON.stringify({ CODE: code, MAX: Number(max) || 10, L }).replace(/</g, '\\u003c');
@@ -522,6 +568,7 @@ export function watchlistPage(cfg, { code, max, lang = 'en' }) {
   <div class="help">${esc(L.venueHelp)}</div>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+${tickerPopup(cfg, L)}
 <script>(${client.toString()})(${data});</script>
 </body>
 </html>`;

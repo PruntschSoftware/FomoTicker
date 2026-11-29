@@ -314,6 +314,8 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
     const ticker = {
       views: t.view || 0,
       wants: t.want || 0,
+      popups: t.pop || 0, // Popup auf der Watchlist-Seite angezeigt
+      fromPopup: t.view_w || 0, // davon auf "Ansehen" getippt (Aufrufe von /ticker?src=w)
       clicks: { tiktok: t.click_tiktok || 0, instagram: t.click_instagram || 0, youtube: t.click_youtube || 0 },
     };
     return {
@@ -564,7 +566,12 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
           return await handleStats(req, res, url);
         case 'GET /ticker':
           bumpCounter(pool, 'ticker_view').catch(() => {});
+          if (url.searchParams.get('src') === 'w') bumpCounter(pool, 'ticker_view_w').catch(() => {});
           return html(res, 200, tickerPage(cfg, { lang: tickerLang(req.headers['accept-language']) }));
+        case 'POST /ticker/pop':
+          // Ticker-Popup auf der Watchlist-Seite wurde angezeigt (per sendBeacon, einmal pro Besucher)
+          bumpCounter(pool, 'ticker_pop').catch(() => {});
+          return send(res, 204, '', 'text/plain');
         case 'POST /ticker/want':
           // Kein Formular, keine Daten: nur zählen. Header gegen simple Bots, IP nur flüchtig fürs Limit.
           if (req.headers['x-ticker'] === '1' && wantLimit(clientIp(req))) bumpCounter(pool, 'ticker_want').catch(() => {});
