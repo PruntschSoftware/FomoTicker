@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { breakdownStats, bumpCounter, deviceStats, installsPerDay, findDeviceByCode, findDeviceByToken, getWatchlist, modelStats, noteDeviceInfo, readCounters, registerDevice, saveSubscription, saveWatchlist, updateDaily } from './db.js';
 import { modelName } from './models.js';
 import { statsPage } from './stats-page.js';
@@ -11,6 +12,9 @@ import { euKey, ISIN_RE, labelFromName, parseEuKey } from './eu.js';
 import { tickerLang, tickerPage } from './ticker-page.js';
 
 const MAX_BODY = 64 * 1024;
+
+// Foto des E-Paper-Tickers für /ticker und die Werbung auf der Watchlist-Seite
+const TICKER_PHOTO = (() => { try { return readFileSync(new URL('./ticker-photo.jpg', import.meta.url)); } catch { return null; } })();
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
@@ -316,6 +320,7 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
       wants: t.want || 0,
       popups: t.pop || 0, // Popup auf der Watchlist-Seite angezeigt
       fromPopup: t.view_w || 0, // davon auf "Ansehen" getippt (Aufrufe von /ticker?src=w)
+      fromBar: t.view_wb || 0, // Klicks auf die Werbezeile über der Social-Karte (/ticker?src=wb)
       clicks: { tiktok: t.click_tiktok || 0, instagram: t.click_instagram || 0, youtube: t.click_youtube || 0 },
     };
     return {
@@ -567,7 +572,12 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
         case 'GET /ticker':
           bumpCounter(pool, 'ticker_view').catch(() => {});
           if (url.searchParams.get('src') === 'w') bumpCounter(pool, 'ticker_view_w').catch(() => {});
+          if (url.searchParams.get('src') === 'wb') bumpCounter(pool, 'ticker_view_wb').catch(() => {});
           return html(res, 200, tickerPage(cfg, { lang: tickerLang(req.headers['accept-language']) }));
+        case 'GET /ticker/photo.jpg':
+          if (!TICKER_PHOTO) return send(res, 404, '', 'text/plain');
+          res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' });
+          return res.end(TICKER_PHOTO);
         case 'POST /ticker/pop':
           // Ticker-Popup auf der Watchlist-Seite wurde angezeigt (per sendBeacon, einmal pro Besucher)
           bumpCounter(pool, 'ticker_pop').catch(() => {});

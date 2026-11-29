@@ -30,6 +30,7 @@ export const TICKER_T = {
     live: 'live price',
     sample: 'sample',
     legal: 'Not financial advice.',
+    photoAlt: 'The e-paper stock ticker on a desk, showing NVDA',
   },
   de: {
     title: 'E-Paper-Aktienticker',
@@ -53,6 +54,7 @@ export const TICKER_T = {
     live: 'Live-Kurs',
     sample: 'Beispiel',
     legal: 'Keine Anlageberatung.',
+    photoAlt: 'Der E-Paper-Aktienticker auf dem Schreibtisch mit NVDA-Kurs',
   },
 };
 
@@ -92,6 +94,7 @@ html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 ui-sans-
 body{min-height:100vh;display:flex;justify-content:center;padding:28px 16px 40px;
   background:radial-gradient(80% 50% at 50% 0%,rgba(46,229,157,.10),transparent 70%),var(--bg)}
 main{width:100%;max-width:460px}
+.hero{display:block;width:100%;height:auto;border-radius:16px;margin:0 0 20px;background:#111;box-shadow:0 18px 44px rgba(0,0,0,.55)}
 .kick{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:600}
 .kick i{width:7px;height:7px;border-radius:50%;background:#ff2d6f;box-shadow:0 0 0 3px rgba(255,45,111,.22)}
 .kick span{color:var(--muted);font-weight:500}
@@ -162,6 +165,7 @@ export function tickerPage(cfg, { lang = 'en' } = {}) {
 </head>
 <body>
 <main id="m">
+  <img class="hero" src="/ticker/photo.jpg" width="900" height="650" alt="${esc(L.photoAlt)}" fetchpriority="high">
   <div class="kick"><i></i>${esc(L.kicker)}${brand ? ` <span>· ${esc(L.by)} ${esc(brand)}</span>` : ''}</div>
   <h1>${esc(L.h1)}</h1>
   <p class="lead">${esc(L.lead)}</p>
