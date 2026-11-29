@@ -96,6 +96,20 @@ export async function resetSocialCountersOnce(pool, tag) {
   );
 }
 
+/** Ticker-Aufrufzähler (/ticker, Popup, Werbekarte) einmalig auf 0 setzen; "Will ich haben" und Social-Klicks bleiben */
+export async function resetTickerViewsOnce(pool, tag) {
+  await pool.query(
+    `WITH flag AS (
+       INSERT INTO app_state (key, value) VALUES ($1, now()::text)
+       ON CONFLICT (key) DO NOTHING
+       RETURNING key
+     )
+     DELETE FROM app_state
+      WHERE EXISTS (SELECT 1 FROM flag) AND (key LIKE 'ticker\\_view%' OR key = 'ticker_pop')`,
+    [`reset_ticker_views_${tag}`],
+  );
+}
+
 // Ohne 0/O/1/I, damit der Code auf der Uhr eindeutig lesbar ist
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
