@@ -189,12 +189,15 @@ select.venue{padding-right:20px;background-image:linear-gradient(45deg,transpare
 .social.flash{animation:socflash 1.2s ease-out}
 @keyframes socflash{0%{transform:scale(1)}20%{transform:scale(1.02);box-shadow:0 0 0 6px rgba(46,229,157,.25),0 8px 28px rgba(46,229,157,.2)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.social .av::after,.social.flash{animation:none}}
-.tbar{display:flex;align-items:center;gap:10px;margin:18px 0 -8px;padding:9px 12px;border-radius:12px;border:1px solid #232833;background:var(--panel);text-decoration:none;color:inherit;font-size:13px;line-height:1.35}
-.tbar .ph{flex:none;width:46px;height:34px;border-radius:7px;object-fit:cover;object-position:64% 68%;background:#111}
-.tbar .t{flex:1;min-width:0;color:#b9c2d0}
-.tbar .t b{color:var(--accent);font-weight:650;white-space:nowrap}
-.tbar .ar{flex:none;color:var(--faint)}
-.tbar:hover{border-color:#2f3644}.tbar:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tbar{display:block;position:relative;margin:20px 0 -4px;border-radius:16px;padding:1px;text-decoration:none;color:inherit;background:linear-gradient(135deg,#2fb6ff,#2ee59d 55%,#f5c451);box-shadow:0 8px 28px rgba(47,182,255,.12);transition:transform .12s}
+.tbar .in{display:flex;gap:14px;align-items:stretch;border-radius:15px;padding:12px;background:radial-gradient(120% 140% at 100% 0%,rgba(245,196,81,.14),transparent 55%),var(--panel)}
+.tbar .ph{flex:none;width:47%;max-width:200px;min-height:150px;border-radius:11px;object-fit:cover;object-position:77% 60%;background:#111}
+.tbar .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.tbar .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:600}
+.tbar .n{font-weight:750;font-size:18px;line-height:1.2;margin-top:2px}
+.tbar p{margin:6px 0 10px;font-size:13.5px;line-height:1.45;color:#b9c2d0}
+.tbar .cta{margin-top:auto;align-self:flex-start;color:#06210f;background:var(--accent);border-radius:11px;padding:9px 14px;font-size:14px;font-weight:700}
+.tbar:active{transform:scale(.99)}.tbar:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .tpop{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;width:min(440px,calc(100% - 24px));transform:translate(-50%,140%);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .25s;border-radius:16px;padding:1px;background:linear-gradient(135deg,#2ee59d,#2fb6ff 45%,#ff2d6f);box-shadow:0 14px 40px rgba(0,0,0,.55)}
 .tpop.show{transform:translate(-50%,0);opacity:1}
 .tpop .in{display:flex;gap:12px;align-items:center;border-radius:15px;padding:12px 12px 12px 14px;background:var(--panel)}
@@ -536,11 +539,12 @@ function socialBlock(cfg, L) {
 
 /** Kleine, immer sichtbare Werbezeile für den E-Paper-Ticker über der Social-Karte */
 function tickerBar(cfg, L) {
-  if (!cfg.social?.name || !L.tbText) return '';
-  return `<a class="tbar" href="/ticker?src=wb" target="_blank" rel="noopener">
-    <img class="ph" src="/ticker/photo.jpg" alt="" loading="lazy">
-    <span class="t">${esc(L.tbText)} · <b>${esc(L.tbPrice)}</b></span>
-    <span class="ar" aria-hidden="true">›</span>
+  if (!cfg.social?.name || !L.tpTitle) return '';
+  return `<a class="tbar" href="/ticker?src=wb" target="_blank" rel="noopener" aria-label="${esc(L.tpTitle)}">
+    <div class="in">
+      <img class="ph" src="/ticker/photo.jpg" alt="" loading="lazy">
+      <div class="tx"><div class="k">${esc(L.tpKicker)}</div><div class="n">${esc(L.tpTitle)}</div><p>${esc(L.tpText)}</p><span class="cta">${esc(L.tpCta)} ›</span></div>
+    </div>
   </a>`;
 }
 
