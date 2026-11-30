@@ -323,6 +323,10 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
       fromPopup: t.view_w || 0, // davon auf "Ansehen" getippt (Aufrufe von /ticker?src=w)
       fromBar: t.view_wb || 0, // Klicks auf die Werbezeile über der Social-Karte (/ticker?src=wb)
       clicks: { tiktok: t.click_tiktok || 0, instagram: t.click_instagram || 0, youtube: t.click_youtube || 0 },
+      fromSearch: t.from_search || 0, // Aufrufe über Google und andere Suchmaschinen
+      fromSocial: t.from_social || 0, // Aufrufe über TikTok, Instagram, YouTube
+      german: t.lang_de || 0, // Aufrufe der deutschen Fassung
+      tries: t.try || 0, // eigene Aktie auf dem Display ausprobiert
     };
     return {
       at: new Date().toISOString(),
@@ -579,6 +583,10 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
         case 'POST /ticker/pop':
           // Ticker-Popup auf der Watchlist-Seite wurde angezeigt (per sendBeacon, einmal pro Besucher)
           bumpCounter(pool, 'ticker_pop').catch(() => {});
+          return send(res, 204, '', 'text/plain');
+        case 'POST /ticker/try':
+          // Jemand hat auf der Produktseite eine eigene Aktie aufs Display gelegt (einmal pro Seitenaufruf)
+          if (req.headers['x-ticker'] === '1') bumpCounter(pool, 'ticker_try').catch(() => {});
           return send(res, 204, '', 'text/plain');
         case 'POST /ticker/want':
           // Kein Formular, keine Daten: nur zählen. Header gegen simple Bots, IP nur flüchtig fürs Limit.

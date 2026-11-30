@@ -43,12 +43,28 @@ export function createTickerSite(cfg, { bump = () => {} } = {}) {
   const redirect = (res, status, to) => { res.writeHead(status, { Location: to, 'Cache-Control': status === 301 ? 'public, max-age=3600' : 'no-store' }); res.end(); };
   const withSrc = (to, url) => { const s = url.searchParams.get('src'); return s === 'w' || s === 'wb' ? `${to}?src=${s}` : to; };
 
+  // Herkunft nur grob aus dem Referer: Suchmaschine, Social, eigene Seite; sonst direkt/unbekannt
+  const ownHosts = new Set([...hosts, (() => { try { return new URL(pub).hostname.toLowerCase(); } catch { return ''; } })()]);
+  function sourceOf(referer) {
+    let h = '';
+    try { h = new URL(String(referer || '')).hostname.toLowerCase(); } catch { return ''; }
+    if (ownHosts.has(h)) return 'self';
+    if (/(^|\.)(google|bing|duckduckgo|ecosia|yahoo|startpage|qwant|yandex)\.[a-z.]+$/.test(h) || h === 'search.brave.com') return 'search';
+    if (/(^|\.)(tiktok|instagram|youtube|facebook)\.com$/.test(h) || h === 'youtu.be' || h === 't.co') return 'social';
+    return '';
+  }
+
   function page(req, res, url, lang) {
-    if (!BOT.test(String(req.headers['user-agent'] || ''))) {
+    const s = url.searchParams.get('src');
+    const from = s === 'w' || s === 'wb' ? 'watchlist' : sourceOf(req.headers.referer);
+    // Gezählt wird ohne Bots und ohne Wechsel innerhalb der Seite (z. B. Sprache umschalten)
+    if (!BOT.test(String(req.headers['user-agent'] || '')) && from !== 'self') {
       bump('ticker_view');
-      const s = url.searchParams.get('src');
       if (s === 'w') bump('ticker_view_w');
       if (s === 'wb') bump('ticker_view_wb');
+      if (from === 'search') bump('ticker_from_search');
+      if (from === 'social') bump('ticker_from_social');
+      if (lang === 'de') bump('ticker_lang_de');
     }
     text(res, 200, tickerPage(cfg, { lang, urls: urlsFor(lang) }), 'text/html; charset=utf-8', { 'Content-Language': lang, 'Cache-Control': 'no-store' });
     return true;

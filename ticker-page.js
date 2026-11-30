@@ -520,6 +520,7 @@ async function pick(r) {
   try {
     const p = (await prices([r.key]))[r.key];
     if (!p || !(p.p > 0)) { msg.textContent = T.noPrice; return; }
+    if (!own) fetch('/ticker/try', { method: 'POST', headers: { 'X-Ticker': '1' } }).catch(() => {});
     own = { key: r.key, symbol: String(r.symbol || '').slice(0, 6) };
     draw(own.symbol, p.p, p.c || 0);
     tag.textContent = T.live + (p.cur ? ' (' + p.cur + ')' : ''); msg.textContent = '';
