@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { createApp } from './app.js';
 import { checkConfig, config } from './config.js';
-import { createCacheStore, createPool, deviceStats, migrate, modelStats, resetSocialCountersOnce, resetTickerPageViewsOnce, resetTickerViewsOnce, startPaywallOnce, updateDaily } from './db.js';
+import { createCacheStore, createPool, deviceStats, migrate, modelStats, resetSocialCountersOnce, resetTickerPageViewsOnce, resetTickerViewsOnce, setTickerPageCountersOnce, startPaywallOnce, updateDaily } from './db.js';
 import { modelName } from './models.js';
 import { createProviders } from './providers.js';
 import { createQuoteCache } from './quotes.js';
@@ -27,6 +27,10 @@ await resetSocialCountersOnce(pool, '2026-11-27').catch((err) => console.warn('S
 await resetTickerViewsOnce(pool, '2026-11-29').catch((err) => console.warn('Ticker-Aufrufe zuruecksetzen:', err.message));
 // 30.11.2026: Die Zahl bestand fast nur aus Scanner-Abrufen der neuen Domain (gezählt wurde der HTML-Abruf)
 await resetTickerPageViewsOnce(pool, '2026-11-30').catch((err) => console.warn('Ticker-Seitenaufrufe zuruecksetzen:', err.message));
+// 30.11.2026 abends: Von 10 Aufrufen waren die meisten Crawler mit echtem Browser (Rechenzentren) und eigene Tests.
+// Sicher echt war ein Besucher über die Karte auf der Watchlist-Seite (deutsche Fassung); die Social-Klicks stammten von Crawlern und Tests.
+await setTickerPageCountersOnce(pool, '2026-11-30b', { ticker_view: 1, ticker_view_wb: 1, ticker_lang_de: 1 })
+  .catch((err) => console.warn('Ticker-Zaehler setzen:', err.message));
 if (config.paywallEnabled) await startPaywallOnce(pool, config.trialDays);
 
 const store = createCacheStore(pool);

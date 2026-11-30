@@ -707,8 +707,11 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
             const target = cfg.social?.name ? cfg.social.links?.[go[1]] : '';
             if (!target) return json(res, 404, { error: 'nicht gefunden' });
             // Klicks von der Ticker-Seite getrennt zählen, damit die Klickrate der Watchlist-Karte stimmt
-            const src = url.searchParams.get('src') === 'ticker' ? 'ticker_click_' : 'social_click_';
-            if (countLimit(`${clientIp(req)}:${src}${go[1]}`)) bumpCounter(pool, `${src}${go[1]}`).catch(() => {});
+            const fromTicker = url.searchParams.get('src') === 'ticker';
+            const src = fromTicker ? 'ticker_click_' : 'social_click_';
+            // Auf der öffentlichen Produktseite folgen auch Crawler den Links: dort zählt nur ein echter Klick (c=1 setzt das Seitenskript)
+            const real = !fromTicker || url.searchParams.get('c') === '1';
+            if (real && countLimit(`${clientIp(req)}:${src}${go[1]}`)) bumpCounter(pool, `${src}${go[1]}`).catch(() => {});
             res.writeHead(302, { Location: target, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
             return res.end();
           }

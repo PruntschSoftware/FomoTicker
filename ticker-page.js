@@ -467,11 +467,50 @@ const { T, SAMPLE } = ${data};
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Aufruf melden: gezählt wird nur, wenn ein Browser dieses Skript ausführt (Scanner laden nur das HTML)
+// Eigene Geräte zählen nicht mit: einmal mit ?own=1 aufrufen (merkt sich der Browser), ?own=0 hebt es wieder auf
+let mine = false;
 try {
-  fetch('/ticker/view', { method: 'POST', keepalive: true, headers: { 'X-Ticker': '1', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ l: document.documentElement.lang, s: new URLSearchParams(location.search).get('src') || '', r: document.referrer || '' }) }).catch(() => {});
+  const o = new URLSearchParams(location.search).get('own');
+  if (o === '1') localStorage.setItem('ticker-own', '1');
+  if (o === '0') localStorage.removeItem('ticker-own');
+  mine = localStorage.getItem('ticker-own') === '1';
 } catch { /* egal */ }
+if (mine) { const n = document.createElement('span'); n.textContent = document.documentElement.lang === 'de' ? 'Dieses Gerät wird nicht mitgezählt.' : 'This device is not counted.'; document.querySelector('footer .wrap')?.appendChild(n); }
+// Automatisch gesteuerte Browser (Crawler, Prüfdienste) zählen ebenfalls nicht
+const counts = !mine && !navigator.webdriver;
+
+// Aufruf melden: erst, wenn jemand die Seite mindestens 4 s offen hat und sie bedient (Mausrad, tippen, Taste, Mausbewegung).
+// Scanner laden nur das HTML; Crawler, die die Seite samt Skript in einem echten Browser laden, bedienen sie nicht.
+if (counts) {
+  let acted = false, waited = false, sent = false, px = null, py = null;
+  const report = () => {
+    if (sent || !acted || !waited || document.hidden) return;
+    sent = true;
+    try {
+      fetch('/ticker/view', { method: 'POST', keepalive: true, headers: { 'X-Ticker': '1', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ l: document.documentElement.lang, s: new URLSearchParams(location.search).get('src') || '', r: document.referrer || '' }) }).catch(() => {});
+    } catch { /* egal */ }
+  };
+  const act = (e) => {
+    if (acted || !e.isTrusted) return;
+    if (e.type === 'pointermove') {
+      // Beim Laden meldet der Browser die ruhende Mausposition von selbst: erst eine echte Bewegung zählt
+      if (px === null) { px = e.clientX; py = e.clientY; return; }
+      if (Math.abs(e.clientX - px) + Math.abs(e.clientY - py) < 12) return;
+    }
+    acted = true;
+    report();
+  };
+  // Bewusst ohne "scroll": das lösen auch Skripte aus (Crawler scrollen für Bildschirmfotos)
+  for (const ev of ['pointerdown', 'pointermove', 'touchstart', 'keydown', 'wheel']) addEventListener(ev, act, { passive: true });
+  setTimeout(() => { waited = true; report(); }, 4000);
+  document.addEventListener('visibilitychange', report);
+}
+// Klicks auf die Social-Links zählen nur bei einem echten Klick (Crawler folgen dem Link ohne dieses Kennzeichen)
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href^="/go/"]');
+  if (a && counts && !a.dataset.c) { a.dataset.c = '1'; a.href += '&c=1'; }
+}, true);
 
 // "Will ich haben": nur zählen, im Browser merken
 const KEY = 'ticker-want-v1', m = $('m'), wants = [...document.querySelectorAll('[data-want]')];
@@ -481,7 +520,7 @@ try { marked = localStorage.getItem(KEY) === '1'; } catch { /* egal */ }
 if (marked) counted();
 for (const b of wants) b.addEventListener('click', async () => {
   counted();
-  try { await fetch('/ticker/want', { method: 'POST', headers: { 'X-Ticker': '1' } }); } catch { /* egal */ }
+  if (counts) { try { await fetch('/ticker/want', { method: 'POST', headers: { 'X-Ticker': '1' } }); } catch { /* egal */ } }
   try { localStorage.setItem(KEY, '1'); } catch { /* egal */ }
 });
 
@@ -527,7 +566,7 @@ async function pick(r) {
   try {
     const p = (await prices([r.key]))[r.key];
     if (!p || !(p.p > 0)) { msg.textContent = T.noPrice; return; }
-    if (!own) fetch('/ticker/try', { method: 'POST', headers: { 'X-Ticker': '1' } }).catch(() => {});
+    if (!own && counts) fetch('/ticker/try', { method: 'POST', headers: { 'X-Ticker': '1' } }).catch(() => {});
     own = { key: r.key, symbol: String(r.symbol || '').slice(0, 6) };
     draw(own.symbol, p.p, p.c || 0);
     tag.textContent = T.live + (p.cur ? ' (' + p.cur + ')' : ''); msg.textContent = '';

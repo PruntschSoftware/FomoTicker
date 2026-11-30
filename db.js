@@ -124,6 +124,28 @@ export async function resetTickerPageViewsOnce(pool, tag) {
   );
 }
 
+/**
+ * Zähler der Ticker-Produktseite (Aufrufe, Herkunft, Sprache, Social-Klicks) einmalig auf bekannte Werte setzen,
+ * z. B. nachdem Crawler mitgezählt wurden. Popup, "Will ich haben" und "ausprobiert" bleiben.
+ */
+export async function setTickerPageCountersOnce(pool, tag, values = {}) {
+  const { rows } = await pool.query(
+    `INSERT INTO app_state (key, value) VALUES ($1, now()::text) ON CONFLICT (key) DO NOTHING RETURNING key`,
+    [`set_ticker_page_${tag}`],
+  );
+  if (!rows.length) return;
+  await pool.query(
+    `DELETE FROM app_state
+      WHERE key LIKE 'ticker\\_view%' OR key LIKE 'ticker\\_from\\_%' OR key LIKE 'ticker\\_lang\\_%' OR key LIKE 'ticker\\_click\\_%'`,
+  );
+  for (const [key, value] of Object.entries(values)) {
+    await pool.query(
+      `INSERT INTO app_state (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+      [key, String(value)],
+    );
+  }
+}
+
 // Ohne 0/O/1/I, damit der Code auf der Uhr eindeutig lesbar ist
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
