@@ -9,7 +9,7 @@ import { qrRows } from './qr.js';
 import { verifyWebhook } from './stripe.js';
 import { pickLang } from './watchlist-page.js';
 import { euKey, ISIN_RE, labelFromName, parseEuKey } from './eu.js';
-import { tickerLang, tickerPage } from './ticker-page.js';
+import { createTickerSite } from './ticker-site.js';
 
 const MAX_BODY = 64 * 1024;
 
@@ -167,6 +167,7 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
   const priceLimit = createLimiter(120, 60 * 1000);
   const logoLimit = createLimiter(600, 60 * 1000);
   const wantLimit = createLimiter(1, 24 * 60 * 60 * 1000); // "Will ich haben": 1 Klick pro IP und Tag (nur im Speicher)
+  const tickerSite = createTickerSite(cfg, { bump: (key) => bumpCounter(pool, key).catch(() => {}) });
   const tgListed = new Map(); // isin -> { at, ok }
   const logos = new Map();    // "s/NVDA" | "i/DE…" -> { at, body: Buffer | null }
   const shortUrl = (cfg.displayUrl || cfg.publicUrl).replace(/^https?:\/\//, '').replace(/\/+$/, '');
@@ -540,6 +541,8 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
     const url = new URL(req.url, 'http://localhost');
     const route = `${req.method} ${url.pathname}`;
     try {
+      // Produktseite des Tickers (eigene Domain, /ticker, Bilder, robots.txt, Sitemap)
+      if (tickerSite(req, res, url)) return;
       switch (route) {
         case 'GET /health':
           await pool.query('SELECT 1');
@@ -569,11 +572,6 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
           return await handlePrices(req, res, url);
         case 'GET /api/stats':
           return await handleStats(req, res, url);
-        case 'GET /ticker':
-          bumpCounter(pool, 'ticker_view').catch(() => {});
-          if (url.searchParams.get('src') === 'w') bumpCounter(pool, 'ticker_view_w').catch(() => {});
-          if (url.searchParams.get('src') === 'wb') bumpCounter(pool, 'ticker_view_wb').catch(() => {});
-          return html(res, 200, tickerPage(cfg, { lang: tickerLang(req.headers['accept-language']) }));
         case 'GET /ticker/photo.jpg':
           if (!TICKER_PHOTO) return send(res, 404, '', 'text/plain');
           res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' });

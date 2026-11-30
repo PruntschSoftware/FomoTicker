@@ -72,6 +72,15 @@ export const config = {
     },
   },
 
+  // Produktseite des E-Paper-Tickers: Produktname und eigene Domain kommen nur aus der Umgebung.
+  // TICKER_URL = Hauptadresse (https://…); TICKER_HOSTS = weitere Domains, die dorthin weiterleiten.
+  ticker: {
+    name: String(env.TICKER_NAME || '').trim().slice(0, 60),
+    url: httpsUrl(env.TICKER_URL).replace(/\/+$/, ''),
+    hosts: String(env.TICKER_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean),
+    googleVerification: String(env.GOOGLE_SITE_VERIFICATION || '').trim().slice(0, 100),
+  },
+
   legal: {
     imprintUrl: env.IMPRINT_URL,
     privacyUrl: env.PRIVACY_URL,

@@ -1,6 +1,6 @@
-// Interessenten-Seite für den E-Paper-Ticker (Testlauf: Wie viele wollen einen?)
+// Produktseite für den E-Paper-Ticker (Testlauf: Wie viele wollen einen?)
 // Speichert keine personenbezogenen Daten: Der Klick auf "Will ich haben" erhöht nur einen Zähler.
-// Markenname und Social-Links kommen wie auf der Watchlist-Seite ausschließlich aus der Umgebung.
+// Produktname, Markenname und Social-Links kommen ausschließlich aus der Umgebung, nicht aus dem Repo.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
@@ -9,52 +9,110 @@ const esc = (s) =>
 
 export const TICKER_T = {
   en: {
-    title: 'E-Paper Stock Ticker',
-    kicker: 'Coming soon',
-    by: 'by',
-    h1: 'Your stocks on your desk. No app, no notifications.',
-    lead: 'A small e-paper ticker that shows your stocks at a glance. Reads like paper, no glowing screen, no pings pulling you into your broker app.',
-    feats: [
-      '2.9″ e-paper display, sharp and glare-free',
-      'Your own list of stocks and ETFs',
-      'Updates every minute',
-      'Built-in rechargeable battery, USB-C',
-    ],
+    generic: 'E-Paper Stock Ticker',
+    title: 'E-paper stock ticker for your desk',
+    desc: 'A small e-ink display that shows your stocks and ETFs at a glance. No app, no notifications, no glowing screen. 2.9-inch e-paper, battery, USB-C. Planned price €44.99.',
+    h1: 'The e-paper stock ticker for your desk.',
+    lede: 'Your stocks at a glance, on a screen that reads like paper. No app to open, no notifications pulling you into your broker.',
+    tryLabel: 'Try it with your stock',
+    tryPh: 'Apple, SAP, MSCI World',
+    live: 'Live price',
+    noPrice: 'No price for this one right now. Try another stock.',
+    noHits: 'Nothing found. Try the company name or the ticker.',
+    searchDown: 'Search is not reachable right now. Try again in a moment.',
     price: 'Planned price',
     priceValue: '€44.99',
     want: 'I want one',
-    wantNote: 'No sign-up, no email. We only count the click.',
-    thanks: 'Thanks, you’re counted!',
-    thanksText: 'If enough people want one, it gets built. The launch will be announced here:',
-    follow: 'Follow',
-    live: 'live price',
-    sample: 'sample',
+    counted: 'Counted. Thank you.',
+    wantNote: 'No sign-up, no email. The click is only counted.',
+    thanksText: 'If enough people want one, the first batch gets built. The launch is announced here:',
+    follow: 'Follow on',
+    realH: 'This is the device.',
+    realP: 'Filmed on a desk. The screen is e-paper: it reflects light like a printed page, and it only changes when the price does.',
+    videoLabel: 'The e-paper stock ticker on a desk while the Nvidia price updates',
+    specsH: 'What you get',
+    specs: [
+      ['Display', '2.9-inch e-paper, black and white, easy to read in daylight'],
+      ['Your list', 'Up to 10 stocks and ETFs of your choice'],
+      ['Updates', 'Every minute'],
+      ['Power', 'Built-in rechargeable battery, charges over USB-C'],
+      ['Setup', 'In your phone’s browser. No app, no account'],
+      ['Planned price', '€44.99'],
+    ],
+    stepsH: 'Set up in three steps',
+    steps: [
+      'Connect the ticker to your Wi-Fi.',
+      'Open your list in the browser and add your stocks. Search by name, ticker, ISIN or WKN.',
+      'Put it on your desk. It keeps itself up to date.',
+    ],
+    faqH: 'Questions',
+    faq: [
+      ['Can I buy it yet?', 'Not yet. If enough people click “I want one”, the first small batch gets built. The planned price is €44.99.'],
+      ['Which stocks does it show?', 'US and European stocks and ETFs. You search by name, ticker, ISIN or WKN and build your own list of up to 10.'],
+      ['Do I need an app?', 'No. You set it up once in your browser. After that the ticker runs on its own.'],
+      ['Does the screen light up?', 'No. E-paper has no backlight. It reads like paper in daylight and stays dark at night, so nothing glows on your desk.'],
+      ['How often do prices update?', 'Every minute.'],
+    ],
+    closeH: 'Want one on your desk?',
+    photoAlt: 'E-paper stock ticker in a matte black case showing NVDA at 151.20, plus 1.26 percent',
+    by: 'by',
+    other: 'Deutsch',
     legal: 'Not financial advice.',
-    photoAlt: 'The e-paper stock ticker on a desk, showing NVDA',
+    imprint: 'Imprint',
+    privacy: 'Privacy',
   },
   de: {
-    title: 'E-Paper-Aktienticker',
-    kicker: 'Bald verfügbar',
-    by: 'von',
-    h1: 'Deine Aktien auf dem Schreibtisch. Ohne App, ohne Push.',
-    lead: 'Ein kleiner E-Paper-Ticker, der dir deine Aktien auf einen Blick zeigt. Liest sich wie Papier, kein Leuchten, keine Benachrichtigung, die dich in die Broker-App zieht.',
-    feats: [
-      '2,9″-E-Paper-Display, scharf und blendfrei',
-      'Deine eigene Liste mit Aktien und ETFs',
-      'Aktualisiert jede Minute',
-      'Eingebauter Akku, Laden über USB-C',
-    ],
+    generic: 'E-Paper-Aktienticker',
+    title: 'E-Paper-Aktienticker für den Schreibtisch',
+    desc: 'Ein kleines E-Ink-Display, das dir deine Aktien und ETFs auf einen Blick zeigt. Ohne App, ohne Push, ohne leuchtenden Bildschirm. 2,9 Zoll E-Paper, Akku, USB-C. Geplanter Preis 44,99 €.',
+    h1: 'Der E-Paper-Aktienticker für deinen Schreibtisch.',
+    lede: 'Deine Aktien auf einen Blick, auf einem Display, das sich liest wie Papier. Keine App zum Öffnen, kein Push, der dich in die Broker-App zieht.',
+    tryLabel: 'Probier es mit deiner Aktie',
+    tryPh: 'Apple, SAP, MSCI World',
+    live: 'Live-Kurs',
+    noPrice: 'Für diesen Wert gibt es gerade keinen Kurs. Probier einen anderen.',
+    noHits: 'Nichts gefunden. Probier den Firmennamen oder das Kürzel.',
+    searchDown: 'Die Suche ist gerade nicht erreichbar. Versuch es gleich noch einmal.',
     price: 'Geplanter Preis',
     priceValue: '44,99 €',
     want: 'Will ich haben',
-    wantNote: 'Keine Anmeldung, keine E-Mail. Wir zählen nur den Klick.',
-    thanks: 'Danke, du bist gezählt!',
-    thanksText: 'Wenn genug Leute einen wollen, wird er gebaut. Den Start gibt es hier:',
-    follow: 'Folgen',
-    live: 'Live-Kurs',
-    sample: 'Beispiel',
+    counted: 'Gezählt. Danke.',
+    wantNote: 'Keine Anmeldung, keine E-Mail. Der Klick wird nur gezählt.',
+    thanksText: 'Wenn genug Leute einen wollen, wird die erste Charge gebaut. Den Start gibt es hier:',
+    follow: 'Folgen auf',
+    realH: 'Das ist das Gerät.',
+    realP: 'Gefilmt auf einem Schreibtisch. Das Display ist E-Paper: Es reflektiert Licht wie eine gedruckte Seite und ändert sich nur, wenn sich der Kurs ändert.',
+    videoLabel: 'Der E-Paper-Aktienticker auf dem Schreibtisch, während sich der Nvidia-Kurs aktualisiert',
+    specsH: 'Was du bekommst',
+    specs: [
+      ['Display', '2,9 Zoll E-Paper, schwarz-weiß, bei Tageslicht gut lesbar'],
+      ['Deine Liste', 'Bis zu 10 Aktien und ETFs deiner Wahl'],
+      ['Aktualisierung', 'Jede Minute'],
+      ['Strom', 'Eingebauter Akku, Laden über USB-C'],
+      ['Einrichtung', 'Im Browser am Handy. Ohne App, ohne Konto'],
+      ['Geplanter Preis', '44,99 €'],
+    ],
+    stepsH: 'In drei Schritten eingerichtet',
+    steps: [
+      'Verbinde den Ticker mit deinem WLAN.',
+      'Öffne deine Liste im Browser und füge deine Aktien hinzu. Suche nach Name, Kürzel, ISIN oder WKN.',
+      'Stell ihn auf den Schreibtisch. Er hält sich selbst aktuell.',
+    ],
+    faqH: 'Fragen',
+    faq: [
+      ['Kann ich ihn schon kaufen?', 'Noch nicht. Wenn genug Leute auf „Will ich haben“ klicken, wird die erste kleine Charge gebaut. Der geplante Preis ist 44,99 €.'],
+      ['Welche Aktien zeigt er?', 'Aktien und ETFs aus den USA und Europa. Du suchst nach Name, Kürzel, ISIN oder WKN und stellst dir deine eigene Liste mit bis zu 10 Werten zusammen.'],
+      ['Brauche ich eine App?', 'Nein. Du richtest ihn einmal im Browser ein. Danach läuft der Ticker von allein.'],
+      ['Leuchtet das Display?', 'Nein. E-Paper hat keine Hintergrundbeleuchtung. Bei Tageslicht liest es sich wie Papier, nachts bleibt es dunkel. Auf deinem Schreibtisch leuchtet nichts.'],
+      ['Wie oft werden die Kurse aktualisiert?', 'Jede Minute.'],
+    ],
+    closeH: 'Willst du einen auf deinem Schreibtisch?',
+    photoAlt: 'E-Paper-Aktienticker im mattschwarzen Gehäuse, zeigt NVDA bei 151,20 und plus 1,26 Prozent',
+    by: 'von',
+    other: 'English',
     legal: 'Keine Anlageberatung.',
-    photoAlt: 'Der E-Paper-Aktienticker auf dem Schreibtisch mit NVDA-Kurs',
+    imprint: 'Impressum',
+    privacy: 'Datenschutz',
   },
 };
 
@@ -80,155 +138,368 @@ function loadIcon(name) {
 const ICON = Object.fromEntries(Object.keys(SOCIAL_LABEL).map((n) => [n, loadIcon(n)]));
 const icon = (n) => (ICON[n] ? `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${ICON[n]}"/></svg>` : '');
 
-// Werte, die das Display zeigt, solange (oder falls) keine Live-Kurse da sind
-const SAMPLE = [
-  { s: 'NVDA', p: 0, c: 0 },
-  { s: 'AAPL', p: 0, c: 0 },
-  { s: 'TSLA', p: 0, c: 0 },
-];
+// Werte, die das Display im Wechsel zeigt, bis jemand eine eigene Aktie eingibt
+const SAMPLE = ['NVDA', 'AAPL', 'TSLA'];
 
+// Farben aus dem Gerät selbst: Papierweiß des Displays, Tinte, mattschwarzes Gehäuse
 const CSS = `
-:root{--bg:#0b0e13;--panel:#141922;--line:#262e3b;--text:#eef2f6;--muted:#8a94a6;--accent:#2ee59d}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{min-height:100vh;display:flex;justify-content:center;padding:28px 16px 40px;
-  background:radial-gradient(80% 50% at 50% 0%,rgba(46,229,157,.10),transparent 70%),var(--bg)}
-main{width:100%;max-width:460px}
-.hero{display:block;width:100%;height:auto;border-radius:16px;margin:0 0 20px;background:#111;box-shadow:0 18px 44px rgba(0,0,0,.55)}
-.kick{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:600}
-.kick i{width:7px;height:7px;border-radius:50%;background:#ff2d6f;box-shadow:0 0 0 3px rgba(255,45,111,.22)}
-.kick span{color:var(--muted);font-weight:500}
-h1{margin:10px 0 10px;font-size:27px;line-height:1.2;letter-spacing:-.01em}
-.lead{margin:0 0 22px;color:#b9c2d0}
-/* Gerät */
-.dev{position:relative;margin:6px auto 10px;width:100%;max-width:400px;aspect-ratio:2.35/1;border-radius:14px;padding:7.5% 7%;
-  background:linear-gradient(160deg,#2a2c30,#18191c 60%,#121315);box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
-.dev:after{content:"";position:absolute;inset:0;border-radius:14px;opacity:.35;pointer-events:none;
-  background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:3px 3px}
-.epd{position:relative;height:100%;border-radius:3px;background:#e6e6e0;display:flex;overflow:hidden;padding:2.2%;
-  box-shadow:0 0 0 2px #0d0d0e,inset 0 2px 6px rgba(0,0,0,.18)}
-.epd .sym{flex:0 0 30%;border-radius:2px;background:#141414;color:#f2f2ec;display:grid;place-items:center;font-weight:800;font-size:clamp(18px,6vw,27px);letter-spacing:.01em}
-.epd .val{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#141414;padding-top:4%}
-.epd .p{font-family:"Arial Narrow","Roboto Condensed",ui-sans-serif,system-ui,sans-serif;font-stretch:condensed;font-size:clamp(34px,12.5vw,56px);line-height:1;font-weight:500;letter-spacing:.02em}
-.epd .c{font-weight:700;font-size:clamp(14px,4.4vw,20px);margin-top:4%}
-.epd.flash .sym,.epd.flash .val{animation:fl .5s steps(2) 1}
-@keyframes fl{0%{filter:invert(1)}100%{filter:none}}
-.tag{text-align:center;font-size:12px;color:var(--muted);margin:0 0 22px}
-ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}
-li{display:flex;gap:10px;align-items:flex-start;color:#d7dde6}
-li:before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;
-  background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306210f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat}
-.price{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:14px}
-.price span{color:var(--muted)}
-.price b{font-size:22px;color:var(--accent)}
-button{display:block;width:100%;padding:16px;border:0;border-radius:12px;background:var(--accent);color:#06210f;font-weight:800;font-size:17px;cursor:pointer;
-  box-shadow:0 8px 24px rgba(46,229,157,.25)}
-button:disabled{opacity:.6;cursor:default}
-.note{margin:10px 0 0;text-align:center;font-size:13px;color:var(--muted)}
-.done{display:none;margin-top:16px;border-radius:16px;padding:1px;background:linear-gradient(135deg,#2ee59d,#2fb6ff 45%,#ff2d6f)}
-.done .in{border-radius:15px;padding:16px;background:var(--panel)}
-.done h2{margin:0 0 4px;font-size:19px}
-.done p{margin:0 0 12px;color:#b9c2d0;font-size:14.5px}
-.on .done{display:block}
-.links{display:flex;gap:8px;flex-wrap:wrap}
-.links a{flex:1 1 30%;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 8px;border-radius:10px;color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(/ticker/a/bc-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(/ticker/a/bc-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/ticker/a/b-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(/ticker/a/b-600.woff2) format("woff2")}
+:root{--paper:#e9eae4;--ink:#101211;--case:#1b1c1f;--graphite:#5a5e58;--rule:#c9cbc2;--field:#f5f6f1;
+  --cond:"Barlow Condensed","Arial Narrow",ui-sans-serif,sans-serif;--body:"Barlow",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*,*:before,*:after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+img,video{display:block;max-width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 clamp(20px,5vw,48px)}
+h1,h2{font-family:var(--cond);font-weight:700;margin:0;letter-spacing:-.012em}
+h1{font-size:clamp(3.3rem,12.6vw,8.6rem);line-height:.86;max-width:11.5ch;text-wrap:balance}
+h2{font-size:clamp(2.3rem,6.4vw,4.4rem);line-height:.95}
+p{margin:0}
+
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-top:22px;padding-bottom:22px}
+.mark{font:700 1.45rem/1 var(--cond);text-decoration:none;letter-spacing:.005em}
+.lang{font-size:.95rem;text-underline-offset:4px}
+
+.hero{padding-top:clamp(18px,4vw,44px);padding-bottom:clamp(56px,9vw,120px)}
+.heroGrid{display:grid;gap:clamp(34px,6vw,72px);margin-top:clamp(30px,5vw,60px)}
+@media(min-width:900px){.heroGrid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.stage{order:2}}
+.lede{font-size:clamp(1.2rem,2.3vw,1.5rem);line-height:1.4;max-width:30ch}
+.buy{margin-top:clamp(26px,4vw,40px)}
+.price{display:flex;align-items:baseline;gap:14px;font-size:1rem;color:var(--graphite)}
+.price b{font:700 clamp(2.4rem,6vw,3.4rem)/1 var(--cond);color:var(--ink);font-variant-numeric:tabular-nums}
+.want{display:inline-block;margin-top:16px;padding:18px 34px 19px;border:0;border-radius:6px;background:var(--ink);color:var(--paper);
+  font:600 1.55rem/1 var(--cond);letter-spacing:.01em;cursor:pointer;min-width:min(100%,280px)}
+.want:hover{background:#2b2e2c}
+.want:active{animation:ink .28s steps(2) 1}
+.want:disabled{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);cursor:default}
+.note{margin-top:12px;font-size:.92rem;color:var(--graphite);max-width:34ch}
+.done{display:none;margin-top:22px;padding-top:18px;border-top:2px solid var(--ink);max-width:38ch}
+.counted .done{display:block}
+.done p{font-size:1rem}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.links a{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--ink);text-decoration:none;font-weight:600;font-size:.95rem}
+.links a:hover{background:var(--ink);color:var(--paper)}
 .links svg{width:17px;height:17px;fill:currentColor}
-.links a.tiktok{background:#000;box-shadow:inset 0 0 0 1px #2a2a2a,-2px 0 0 -1px #25f4ee,2px 0 0 -1px #fe2c55}
-.links a.instagram{background:linear-gradient(45deg,#f9a825,#e1306c 45%,#833ab4)}
-.links a.youtube{background:#ff0033}
-footer{margin-top:26px;text-align:center;font-size:12px;color:var(--muted)}
-footer a{color:var(--muted)}
+
+/* Das Gerät: Gehäuse und Display im echten Seitenverhältnis (Fenster 296 x 128) */
+.dev{position:relative;width:100%;max-width:620px;aspect-ratio:2.28/1;border-radius:2.2% / 5%;padding:8.6% 14.2% 9% 14.2%;background:var(--case);
+  box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 34px 38px -22px rgba(16,18,17,.5),0 12px 14px -10px rgba(16,18,17,.45)}
+.dev:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.5;
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+.epd{position:relative;z-index:1;height:100%;display:flex;background:#e4e5df;box-shadow:0 0 0 2px #0b0b0c,inset 0 2px 5px rgba(0,0,0,.2);overflow:hidden;container-type:inline-size}
+.sym{flex:0 0 32.4%;display:grid;place-items:center;background:#161716;color:#eceee8;font:600 9.2cqw/1 var(--body);letter-spacing:.01em}
+.val{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#161716;padding-top:3%}
+.p{font:500 21.5cqw/.9 var(--cond);letter-spacing:.035em;font-variant-numeric:tabular-nums}
+.c{font:400 7.4cqw/1 var(--body);margin-top:5%;font-variant-numeric:tabular-nums}
+.epd.part .val,.epd.sympart .sym,.epd.sympart .val{animation:ink .42s steps(2) 1}
+.epd.full{animation:ink .7s steps(3) 1}
+@keyframes ink{0%{filter:invert(1)}100%{filter:none}}
+
+.try{position:relative;max-width:620px;margin-top:18px}
+.try label{display:block;font-weight:600;margin-bottom:8px}
+.try input{width:100%;padding:15px 16px;border:2px solid var(--ink);border-radius:6px;background:var(--field);color:var(--ink);font:400 1.1rem/1.2 var(--body)}
+.try input::placeholder{color:#8b8f88}
+.hits{list-style:none;margin:6px 0 0;padding:0;border:2px solid var(--ink);border-radius:6px;background:var(--field);overflow:hidden}
+.hits:empty{display:none}
+.hits button{display:flex;justify-content:space-between;gap:14px;width:100%;padding:12px 16px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.hits button:hover,.hits button:focus-visible{background:var(--ink);color:var(--paper);outline:0}
+.hits b{font:600 1.05rem/1.4 var(--cond);letter-spacing:.03em;white-space:nowrap}
+.hits span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{min-height:1.5em;margin-top:16px;font-size:.92rem;color:var(--graphite);max-width:620px}
+.msg{min-height:1.5em;margin-top:10px;font-size:.92rem}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px clamp(20px,5vw,48px) calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:2px solid var(--ink)}
+.bar[hidden]{display:none}
+.bar .price{flex-direction:column;align-items:flex-start;gap:2px;font-size:.78rem;line-height:1.1}
+.bar .price b{font-size:1.75rem;white-space:nowrap}
+.bar .want{margin:0;min-width:0;padding:13px 22px 14px;font-size:1.3rem;white-space:nowrap}
+@media(min-width:900px){.bar{display:none}}
+
+.real{background:var(--case);color:var(--paper);padding:clamp(48px,8vw,104px) 0}
+.real video,.real img{width:100%;border-radius:8px;background:#0c0c0d}
+.realText{display:grid;gap:14px;margin-top:clamp(26px,4vw,44px)}
+@media(min-width:900px){.realText{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(34px,6vw,72px);align-items:start}}
+.realText p{max-width:44ch;color:#d3d5cd}
+
+.specs,.steps,.faq{padding-top:clamp(60px,9vw,120px)}
+.specGrid{display:grid;gap:clamp(30px,5vw,64px);margin-top:clamp(26px,4vw,44px)}
+@media(min-width:900px){.specGrid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}}
+.specGrid img{border-radius:8px}
+dl{margin:0;border-top:2px solid var(--ink)}
+dl div{display:grid;grid-template-columns:minmax(7.5rem,1fr) 2.1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--rule)}
+dt{font:500 1.3rem/1.25 var(--cond);color:var(--graphite)}
+dd{margin:0}
+
+ol{list-style:none;counter-reset:s;margin:clamp(26px,4vw,44px) 0 0;padding:0;display:grid;gap:26px}
+@media(min-width:900px){ol{grid-template-columns:repeat(3,1fr);gap:clamp(30px,5vw,64px)}}
+ol li{counter-increment:s;border-top:2px solid var(--ink);padding-top:12px;max-width:34ch}
+ol li:before{content:counter(s);display:block;font:700 4.6rem/1 var(--cond);margin-bottom:8px}
+
+.faqList{margin-top:clamp(26px,4vw,44px);border-top:2px solid var(--ink);max-width:820px}
+details{border-bottom:1px solid var(--rule)}
+summary{display:flex;justify-content:space-between;gap:20px;padding:18px 0;cursor:pointer;list-style:none;font:500 1.55rem/1.2 var(--cond)}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font:400 1.7rem/1 var(--body);transition:transform .15s}
+details[open] summary:after{transform:rotate(45deg)}
+details p{padding:0 0 20px;max-width:62ch}
+
+.close{padding-top:clamp(70px,11vw,150px);padding-bottom:clamp(60px,9vw,110px)}
+.close h2{max-width:14ch}
+footer{border-top:1px solid var(--rule);padding:22px 0 96px;font-size:.92rem;color:var(--graphite)}
+@media(min-width:900px){footer{padding-bottom:34px}}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
+footer a{text-underline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.epd,.epd *,.want{animation:none!important}summary:after{transition:none}}
 `;
 
-export function tickerPage(cfg, { lang = 'en' } = {}) {
+const FONT_PRELOAD = ['bc-700', 'b-400'].map((f) => `<link rel="preload" href="/ticker/a/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n');
+
+/**
+ * urls: { self, en, de } absolute Adressen dieser Seite (für canonical und hreflang),
+ *       base: absolute Basis für Bilder, home: Verweis des Schriftzugs
+ */
+export function tickerPage(cfg, { lang = 'en', urls = {} } = {}) {
   const L = TICKER_T[lang] || TICKER_T.en;
   const soc = cfg.social || {};
   const brand = soc.name || '';
+  const name = cfg.ticker?.name || L.generic;
   const nets = brand ? Object.keys(SOCIAL_LABEL).filter((n) => soc.links?.[n]) : [];
+  const base = (urls.base || '').replace(/\/+$/, '');
+  const abs = (p) => `${base}${p}`;
+  const title = cfg.ticker?.name ? `${name}: ${L.title}` : L.title;
   const legal = [
-    cfg.legal?.imprintUrl && `<a href="${esc(cfg.legal.imprintUrl)}">Impressum</a>`,
-    cfg.legal?.privacyUrl && `<a href="${esc(cfg.legal.privacyUrl)}">Datenschutz</a>`,
-  ].filter(Boolean).join(' · ');
-  const data = JSON.stringify({ L, SAMPLE }).replace(/</g, '\\u003c');
+    cfg.legal?.imprintUrl && `<a href="${esc(cfg.legal.imprintUrl)}">${esc(L.imprint)}</a>`,
+    cfg.legal?.privacyUrl && `<a href="${esc(cfg.legal.privacyUrl)}">${esc(L.privacy)}</a>`,
+  ].filter(Boolean).join(' ');
+  const other = lang === 'de' ? 'en' : 'de';
+  const links = nets.length
+    ? `<div class="links">${nets.map((n) => `<a href="/go/${n}?src=ticker" target="_blank" rel="noopener nofollow" aria-label="${esc(L.follow + ' ' + SOCIAL_LABEL[n])}">${icon(n)}<span>${SOCIAL_LABEL[n]}</span></a>`).join('')}</div>`
+    : '';
+  const done = `<div class="done" aria-live="polite"><p>${esc(L.thanksText)}</p>${links}</div>`;
+  const ld = [
+    {
+      '@context': 'https://schema.org', '@type': 'Product', name, description: L.desc, category: L.generic,
+      image: [abs('/ticker/a/desk-1600.jpg'), abs('/ticker/a/device-1400.jpg')],
+      ...(brand ? { brand: { '@type': 'Brand', name: brand } } : {}),
+      ...(urls.self ? { url: urls.self } : {}),
+    },
+    {
+      '@context': 'https://schema.org', '@type': 'FAQPage',
+      mainEntity: L.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    },
+  ];
+  const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
+  const data = json({ T: { live: L.live, noPrice: L.noPrice, noHits: L.noHits, searchDown: L.searchDown, counted: L.counted }, SAMPLE });
 
   return `<!doctype html>
 <html lang="${esc(lang)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0e13">
-<title>${esc(L.title)}${brand ? ' – ' + esc(brand) : ''}</title>
-<meta name="description" content="${esc(L.lead)}">
-<meta property="og:title" content="${esc(L.title)}${brand ? ' – ' + esc(brand) : ''}">
-<meta property="og:description" content="${esc(L.h1)}">
+<meta name="theme-color" content="#e9eae4">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(L.desc)}">
+${urls.self ? `<link rel="canonical" href="${esc(urls.self)}">` : ''}
+${urls.en && urls.de ? `<link rel="alternate" hreflang="en" href="${esc(urls.en)}">\n<link rel="alternate" hreflang="de" href="${esc(urls.de)}">\n<link rel="alternate" hreflang="x-default" href="${esc(urls.en)}">` : ''}
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(L.lede)}">
+<meta property="og:image" content="${esc(abs('/ticker/a/og.jpg'))}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+${urls.self ? `<meta property="og:url" content="${esc(urls.self)}">` : ''}
+<meta name="twitter:card" content="summary_large_image">
+${cfg.ticker?.googleVerification ? `<meta name="google-site-verification" content="${esc(cfg.ticker.googleVerification)}">` : ''}
+<link rel="icon" href="/ticker/a/icon.svg" type="image/svg+xml">
+${FONT_PRELOAD}
 <style>${CSS}</style>
+<script type="application/ld+json">${json(ld)}</script>
 </head>
 <body>
+<header class="wrap top">
+  <a class="mark" href="${esc(urls.self || '#')}">${esc(name)}</a>
+  ${urls[other] ? `<a class="lang" href="${esc(urls[other])}" hreflang="${other}" lang="${other}">${esc(L.other)}</a>` : ''}
+</header>
 <main id="m">
-  <img class="hero" src="/ticker/photo.jpg" width="900" height="650" alt="${esc(L.photoAlt)}" fetchpriority="high">
-  <div class="kick"><i></i>${esc(L.kicker)}${brand ? ` <span>· ${esc(L.by)} ${esc(brand)}</span>` : ''}</div>
+<section class="wrap hero">
   <h1>${esc(L.h1)}</h1>
-  <p class="lead">${esc(L.lead)}</p>
+  <div class="heroGrid">
+    <div class="stage">
+      <div class="dev" role="img" aria-label="${esc(L.photoAlt)}"><div class="epd full" id="epd">
+        <div class="sym" id="sym">NVDA</div>
+        <div class="val"><div class="p" id="p">151.20</div><div class="c" id="c">+1.26 %</div></div>
+      </div></div>
+      <p class="tag" id="tag" aria-live="polite"></p>
+      <form class="try" id="try" role="search" autocomplete="off">
+        <label for="q">${esc(L.tryLabel)}</label>
+        <input id="q" type="search" inputmode="search" enterkeyhint="search" maxlength="40" placeholder="${esc(L.tryPh)}" aria-controls="hits">
+        <ul class="hits" id="hits"></ul>
+        <p class="msg" id="msg" aria-live="polite"></p>
+      </form>
+    </div>
+    <div class="pitch">
+      <p class="lede">${esc(L.lede)}</p>
+      <div class="buy">
+        <p class="price"><span>${esc(L.price)}</span> <b>${esc(L.priceValue)}</b></p>
+        <button class="want" type="button" data-want>${esc(L.want)}</button>
+        <p class="note">${esc(L.wantNote)}</p>
+        ${done}
+      </div>
+    </div>
+  </div>
+</section>
 
-  <div class="dev" aria-hidden="true"><div class="epd" id="epd">
-    <div class="sym" id="sym">NVDA</div>
-    <div class="val"><div class="p" id="p">—</div><div class="c" id="c">&nbsp;</div></div>
-  </div></div>
-  <p class="tag" id="tag">&nbsp;</p>
+<section class="real">
+  <div class="wrap">
+    <video id="loop" muted loop playsinline preload="none" poster="/ticker/a/poster.jpg" width="1280" height="720" aria-label="${esc(L.videoLabel)}">
+      <source src="/ticker/a/loop.mp4" type="video/mp4">
+    </video>
+    <div class="realText"><h2>${esc(L.realH)}</h2><p>${esc(L.realP)}</p></div>
+  </div>
+</section>
 
-  <ul>${L.feats.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
-  <div class="price"><span>${esc(L.price)}</span><b>${esc(L.priceValue)}</b></div>
+<section class="wrap specs">
+  <h2>${esc(L.specsH)}</h2>
+  <div class="specGrid">
+    <picture>
+      <source type="image/webp" srcset="/ticker/a/device-700.webp 700w, /ticker/a/device-1400.webp 1400w" sizes="(min-width:900px) 520px, 92vw">
+      <img src="/ticker/a/device-1400.jpg" srcset="/ticker/a/device-700.jpg 700w, /ticker/a/device-1400.jpg 1400w" sizes="(min-width:900px) 520px, 92vw" width="1400" height="611" loading="lazy" alt="${esc(L.photoAlt)}">
+    </picture>
+    <dl>${L.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+  </div>
+</section>
 
-  <button id="want" type="button">${esc(L.want)}</button>
-  <p class="note">${esc(L.wantNote)}</p>
+<section class="wrap steps">
+  <h2>${esc(L.stepsH)}</h2>
+  <ol>${L.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+</section>
 
-  <section class="done" aria-live="polite"><div class="in">
-    <h2>${esc(L.thanks)}</h2>
-    <p>${esc(L.thanksText)}</p>
-    ${nets.length ? `<div class="links">${nets.map((n) => `<a class="${n}" href="/go/${n}?src=ticker" target="_blank" rel="noopener nofollow" aria-label="${esc(L.follow + ' – ' + SOCIAL_LABEL[n])}">${icon(n)}<span>${SOCIAL_LABEL[n]}</span></a>`).join('')}</div>` : ''}
-  </div></section>
+<section class="wrap faq">
+  <h2>${esc(L.faqH)}</h2>
+  <div class="faqList">${L.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+</section>
 
-  <footer>${esc(L.legal)}${legal ? ' · ' + legal : ''}</footer>
+<section class="wrap close">
+  <h2>${esc(L.closeH)}</h2>
+  <div class="buy">
+    <p class="price"><span>${esc(L.price)}</span> <b>${esc(L.priceValue)}</b></p>
+    <button class="want" type="button" data-want>${esc(L.want)}</button>
+    <p class="note">${esc(L.wantNote)}</p>
+    ${done}
+  </div>
+</section>
 </main>
+<div class="bar" id="bar" hidden>
+  <p class="price"><span>${esc(L.price)}</span> <b>${esc(L.priceValue)}</b></p>
+  <button class="want" type="button" data-want>${esc(L.want)}</button>
+</div>
+<footer><div class="wrap">
+  <span>${esc(name)}${brand ? ` ${esc(L.by)} ${esc(brand)}` : ''}</span>
+  <span>${esc(L.legal)}${legal ? ' ' + legal : ''}</span>
+</div></footer>
 <script>
-const { L, SAMPLE } = ${data};
-const KEY = 'ticker-want-v1';
-const m = document.getElementById('m'), btn = document.getElementById('want');
+const { T, SAMPLE } = ${data};
+const $ = (id) => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// "Will ich haben": nur zählen, im Browser merken
+const KEY = 'ticker-want-v1', m = $('m'), wants = [...document.querySelectorAll('[data-want]')];
+function counted() { m.classList.add('counted'); for (const b of wants) { b.disabled = true; b.textContent = T.counted; } $('bar').hidden = true; }
 let marked = false;
 try { marked = localStorage.getItem(KEY) === '1'; } catch { /* egal */ }
-if (marked) { m.classList.add('on'); btn.disabled = true; }
-btn.addEventListener('click', async () => {
-  btn.disabled = true;
+if (marked) counted();
+for (const b of wants) b.addEventListener('click', async () => {
+  counted();
   try { await fetch('/ticker/want', { method: 'POST', headers: { 'X-Ticker': '1' } }); } catch { /* egal */ }
   try { localStorage.setItem(KEY, '1'); } catch { /* egal */ }
-  m.classList.add('on');
-  document.querySelector('.done').scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
 
-// Display: drei bekannte Werte im Wechsel, mit echten Kursen, sobald sie da sind
-const rows = SAMPLE.map((r) => ({ ...r }));
-let live = false, i = 0;
-const fmt = (n, d) => Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-const epd = document.getElementById('epd');
-function show() {
-  const r = rows[i % rows.length];
-  document.getElementById('sym').textContent = r.s;
-  document.getElementById('p').textContent = r.p ? fmt(r.p, r.p >= 1000 ? 0 : 2) : '—';
-  document.getElementById('c').textContent = r.p ? (r.c >= 0 ? '+' : '') + fmt(r.c, 2) + ' %' : '\\u00a0';
-  document.getElementById('tag').textContent = live ? L.live : '\\u00a0';
-  epd.classList.remove('flash'); void epd.offsetWidth; epd.classList.add('flash');
+// Display: schaltet wie das echte Gerät um (nur der Kurs, bei neuem Kürzel auch das Feld links)
+const epd = $('epd'), fmt = (n, d) => Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+let shown = { s: 'NVDA', p: '151.20', c: '+1.26 %' };
+function draw(s, price, chg) {
+  const next = { s, p: fmt(price, price >= 10000 ? 0 : 2), c: (chg >= 0 ? '+' : '') + fmt(chg, 2) + ' %' };
+  if (next.s === shown.s && next.p === shown.p && next.c === shown.c) return;
+  const cls = next.s === shown.s ? 'part' : 'sympart';
+  $('sym').textContent = next.s; $('p').textContent = next.p; $('c').textContent = next.c;
+  $('sym').style.fontSize = next.s.length > 4 ? (36 / next.s.length) + 'cqw' : '';
+  shown = next;
+  epd.classList.remove('full', 'part', 'sympart'); void epd.offsetWidth; epd.classList.add(cls);
 }
-async function load() {
+async function prices(keys) {
+  const res = await fetch('/api/prices?k=' + keys.map(encodeURIComponent).join(','), { cache: 'no-store' });
+  return (await res.json()).q || {};
+}
+let own = null, i = 0, book = {};
+async function refresh() {
   try {
-    const res = await fetch('/api/prices?k=' + rows.map((r) => r.s).join(','), { cache: 'no-store' });
-    const q = (await res.json()).q || {};
-    for (const r of rows) if (q[r.s] && q[r.s].p > 0) { r.p = q[r.s].p; r.c = q[r.s].c || 0; live = true; }
-  } catch { /* Display bleibt bei — */ }
-  show();
+    if (own) { const q = (await prices([own.key]))[own.key]; if (q && q.p > 0) draw(own.symbol, q.p, q.c || 0); return; }
+    book = await prices(SAMPLE);
+  } catch { /* Display behält den letzten Stand */ }
 }
-load();
-setInterval(() => { i++; show(); }, 4000);
-setInterval(load, 60000);
+function cycle() {
+  if (own) return;
+  const s = SAMPLE[i % SAMPLE.length], q = book[s];
+  if (q && q.p > 0) { draw(s, q.p, q.c || 0); $('tag').textContent = T.live; }
+  i++;
+}
+refresh().then(cycle);
+setInterval(cycle, 4500);
+setInterval(refresh, 60000);
+
+// Eigene Aktie suchen und aufs Display legen
+const q = $('q'), hits = $('hits'), tag = $('tag'), msg = $('msg');
+let timer = 0, seq = 0;
+function clearHits() { hits.textContent = ''; }
+async function pick(r) {
+  clearHits(); q.value = r.name;
+  try {
+    const p = (await prices([r.key]))[r.key];
+    if (!p || !(p.p > 0)) { msg.textContent = T.noPrice; return; }
+    own = { key: r.key, symbol: String(r.symbol || '').slice(0, 6) };
+    draw(own.symbol, p.p, p.c || 0);
+    tag.textContent = T.live + (p.cur ? ' (' + p.cur + ')' : ''); msg.textContent = '';
+  } catch { msg.textContent = T.searchDown; }
+}
+async function search() {
+  const term = q.value.trim(), my = ++seq;
+  if (term.length < 2) { clearHits(); return; }
+  try {
+    const res = await fetch('/api/search?q=' + encodeURIComponent(term));
+    const list = ((await res.json()).results || []).slice(0, 5);
+    if (my !== seq) return;
+    clearHits();
+    if (!list.length) { msg.textContent = T.noHits; return; }
+    msg.textContent = '';
+    for (const r of list) {
+      const li = document.createElement('li'), b = document.createElement('button'), n = document.createElement('span'), s = document.createElement('b');
+      b.type = 'button'; n.textContent = r.name; s.textContent = r.symbol; b.append(n, s);
+      b.addEventListener('click', () => pick(r)); li.append(b); hits.append(li);
+    }
+  } catch { if (my === seq) { clearHits(); msg.textContent = T.searchDown; } }
+}
+q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 260); });
+$('try').addEventListener('submit', (e) => { e.preventDefault(); const first = hits.querySelector('button'); if (first) first.click(); else search(); });
+
+// Handy: Leiste mit dem Knopf unten, solange keiner der Knöpfe im Bild ist
+const bar = $('bar'), seen = new Set();
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }
+    bar.hidden = seen.size > 0 || m.classList.contains('counted');
+  });
+  for (const b of wants) if (!bar.contains(b)) io.observe(b);
+}
+
+// Video läuft nur, solange es zu sehen ist
+const v = $('loop');
+if (calm) v.controls = true;
+else if ('IntersectionObserver' in window) new IntersectionObserver((es) => { for (const e of es) { if (e.isIntersecting) v.play().catch(() => { v.controls = true; }); else v.pause(); } }, { threshold: 0.35 }).observe(v);
 </script>
 </body>
 </html>`;

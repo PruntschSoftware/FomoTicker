@@ -1,0 +1,125 @@
+// Produktseite des E-Paper-Tickers: eigene Domain (TICKER_URL), Bilder, Schriften, robots.txt und Sitemap.
+// Ohne TICKER_URL läuft die Seite wie bisher unter /ticker auf der Adresse des Backends.
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tickerLang, tickerPage } from './ticker-page.js';
+
+const requireFile = createRequire(import.meta.url);
+const TYPES = { jpg: 'image/jpeg', webp: 'image/webp', mp4: 'video/mp4', svg: 'image/svg+xml', woff2: 'font/woff2' };
+const LOCAL = ['desk-1600.jpg', 'desk-1600.webp', 'desk-800.jpg', 'desk-800.webp', 'device-1400.jpg', 'device-1400.webp',
+  'device-700.jpg', 'device-700.webp', 'device-after-700.jpg', 'og.jpg', 'poster.jpg', 'loop.mp4', 'icon.svg'];
+// Schriften (Barlow, OFL-1.1) kommen aus den npm-Paketen, nicht aus dem Repo
+const FONTS = {
+  'bc-500.woff2': '@fontsource/barlow-condensed/files/barlow-condensed-latin-500-normal.woff2',
+  'bc-700.woff2': '@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2',
+  'b-400.woff2': '@fontsource/barlow/files/barlow-latin-400-normal.woff2',
+  'b-600.woff2': '@fontsource/barlow/files/barlow-latin-600-normal.woff2',
+};
+function loadAssets() {
+  const map = new Map();
+  for (const f of LOCAL) {
+    try { map.set(f, readFileSync(new URL(`./ticker-assets/${f}`, import.meta.url))); } catch { /* fehlt: 404 */ }
+  }
+  for (const [name, spec] of Object.entries(FONTS)) {
+    try { map.set(name, readFileSync(requireFile.resolve(spec))); } catch {
+      try { map.set(name, readFileSync(new URL(`./node_modules/${spec}`, import.meta.url))); } catch { /* Systemschrift als Ersatz */ }
+    }
+  }
+  return map;
+}
+
+const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|curl|wget|python|headless|lighthouse|monitor/i;
+const xml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+export function createTickerSite(cfg, { bump = () => {} } = {}) {
+  const assets = loadAssets();
+  const site = (cfg.ticker?.url || '').replace(/\/+$/, '');
+  const siteHost = site ? new URL(site).host.toLowerCase() : '';
+  const hosts = new Set([siteHost, siteHost && `www.${siteHost}`, ...(cfg.ticker?.hosts || [])].filter(Boolean));
+  const pub = cfg.publicUrl;
+  const urlsFor = (lang) => (site
+    ? { base: site, en: `${site}/`, de: `${site}/de`, self: lang === 'de' ? `${site}/de` : `${site}/` }
+    : { base: pub, en: `${pub}/ticker/en`, de: `${pub}/ticker/de`, self: `${pub}/ticker/${lang}` });
+
+  const text = (res, status, body, type, extra = {}) => { res.writeHead(status, { 'Content-Type': type, ...extra }); res.end(body); };
+  const redirect = (res, status, to) => { res.writeHead(status, { Location: to, 'Cache-Control': status === 301 ? 'public, max-age=3600' : 'no-store' }); res.end(); };
+  const withSrc = (to, url) => { const s = url.searchParams.get('src'); return s === 'w' || s === 'wb' ? `${to}?src=${s}` : to; };
+
+  function page(req, res, url, lang) {
+    if (!BOT.test(String(req.headers['user-agent'] || ''))) {
+      bump('ticker_view');
+      const s = url.searchParams.get('src');
+      if (s === 'w') bump('ticker_view_w');
+      if (s === 'wb') bump('ticker_view_wb');
+    }
+    text(res, 200, tickerPage(cfg, { lang, urls: urlsFor(lang) }), 'text/html; charset=utf-8', { 'Content-Language': lang, 'Cache-Control': 'no-store' });
+    return true;
+  }
+
+  function asset(req, res, name) {
+    const buf = assets.get(name);
+    if (!buf) { text(res, 404, '', 'text/plain'); return true; }
+    const head = { 'Content-Type': TYPES[name.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'public, max-age=604800', 'Accept-Ranges': 'bytes' };
+    if (name.endsWith('.woff2')) head['Access-Control-Allow-Origin'] = '*';
+    // Bereichsanfragen: iOS spielt Videos nur ab, wenn der Server sie beantwortet
+    const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
+    if (m && (m[1] || m[2])) {
+      let start = m[1] ? Number(m[1]) : Math.max(0, buf.length - Number(m[2]));
+      let end = m[1] && m[2] ? Number(m[2]) : buf.length - 1;
+      end = Math.min(end, buf.length - 1);
+      if (start > end || start >= buf.length) { text(res, 416, '', 'text/plain', { 'Content-Range': `bytes */${buf.length}` }); return true; }
+      res.writeHead(206, { ...head, 'Content-Range': `bytes ${start}-${end}/${buf.length}`, 'Content-Length': end - start + 1 });
+      res.end(buf.subarray(start, end + 1));
+      return true;
+    }
+    res.writeHead(200, { ...head, 'Content-Length': buf.length });
+    res.end(buf);
+    return true;
+  }
+
+  const PRIVATE = ['/api/', '/v1/', '/w/', '/go/', '/stats', '/activate', '/success'];
+  function robots(res, base, withMap) {
+    const lines = ['User-agent: *', ...PRIVATE.map((p) => `Disallow: ${p}`), 'Allow: /ticker/a/'];
+    if (withMap) lines.push('', `Sitemap: ${base}/sitemap.xml`);
+    text(res, 200, lines.join('\n') + '\n', 'text/plain; charset=utf-8', { 'Cache-Control': 'public, max-age=3600' });
+    return true;
+  }
+  function sitemap(res) {
+    const u = urlsFor('en');
+    const alt = `<xhtml:link rel="alternate" hreflang="en" href="${xml(u.en)}"/><xhtml:link rel="alternate" hreflang="de" href="${xml(u.de)}"/><xhtml:link rel="alternate" hreflang="x-default" href="${xml(u.en)}"/>`;
+    const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`
+      + [u.en, u.de].map((loc) => `<url><loc>${xml(loc)}</loc>${alt}</url>`).join('\n') + '\n</urlset>\n';
+    text(res, 200, body, 'application/xml; charset=utf-8', { 'Cache-Control': 'public, max-age=3600' });
+    return true;
+  }
+
+  /** Beantwortet die Anfrage, wenn sie zur Produktseite gehört; sonst false (weiter im Backend) */
+  return function handle(req, res, url) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return false;
+    const host = String(req.headers.host || '').toLowerCase().split(':')[0];
+    const path = url.pathname.replace(/\/+$/, '') || '/';
+    const a = /^\/ticker\/a\/([a-z0-9.\-]+)$/.exec(url.pathname);
+    if (a) return asset(req, res, a[1]);
+
+    if (hosts.has(host)) {
+      // Nebenadressen (www, weitere Domains) führen auf die eine Hauptadresse
+      if (host !== siteHost) { redirect(res, 301, `${site}${path === '/de' ? '/de' : '/'}`); return true; }
+      if (path === '/') return page(req, res, url, 'en');
+      if (path === '/de') return page(req, res, url, 'de');
+      if (path === '/robots.txt') return robots(res, site, true);
+      if (path === '/sitemap.xml') return sitemap(res);
+      if (path === '/ticker' || path === '/ticker/en' || path === '/en') { redirect(res, 301, withSrc(`${site}/`, url)); return true; }
+      if (path === '/ticker/de') { redirect(res, 301, withSrc(`${site}/de`, url)); return true; }
+      return false;
+    }
+
+    if (path === '/ticker' || path === '/ticker/en' || path === '/ticker/de') {
+      const lang = path === '/ticker' ? tickerLang(req.headers['accept-language']) : path.slice(-2);
+      if (site) { redirect(res, path === '/ticker' ? 302 : 301, withSrc(lang === 'de' ? `${site}/de` : `${site}/`, url)); return true; }
+      return page(req, res, url, lang);
+    }
+    if (path === '/robots.txt') return robots(res, pub, !site);
+    if (path === '/sitemap.xml' && !site) return sitemap(res);
+    return false;
+  };
+}

@@ -12,6 +12,8 @@
     "start": "node server.js"
   },
   "dependencies": {
+    "@fontsource/barlow": "5.3.0",
+    "@fontsource/barlow-condensed": "5.3.0",
     "pg": "^8.13.0",
     "simple-icons": "16.38.1"
   }
