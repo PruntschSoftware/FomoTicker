@@ -7,13 +7,11 @@ import { tickerLang, tickerPage } from './ticker-page.js';
 const requireFile = createRequire(import.meta.url);
 const TYPES = { jpg: 'image/jpeg', webp: 'image/webp', mp4: 'video/mp4', svg: 'image/svg+xml', woff2: 'font/woff2' };
 const LOCAL = ['desk-1600.jpg', 'desk-1600.webp', 'desk-800.jpg', 'desk-800.webp', 'device-1400.jpg', 'device-1400.webp',
-  'device-700.jpg', 'device-700.webp', 'device-after-700.jpg', 'og.jpg', 'poster.jpg', 'loop.mp4', 'icon.svg'];
-// Schriften (Barlow, OFL-1.1) kommen aus den npm-Paketen, nicht aus dem Repo
+  'device-700.jpg', 'device-700.webp', 'device-after-700.jpg', 'og.jpg', 'poster.jpg', 'loop.mp4', 'hero.mp4', 'hero.jpg', 'icon.svg'];
+// Schriften (Inter, Barlow Condensed; OFL-1.1) kommen aus den npm-Paketen, nicht aus dem Repo
 const FONTS = {
+  'inter.woff2': '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
   'bc-500.woff2': '@fontsource/barlow-condensed/files/barlow-condensed-latin-500-normal.woff2',
-  'bc-700.woff2': '@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2',
-  'b-400.woff2': '@fontsource/barlow/files/barlow-latin-400-normal.woff2',
-  'b-600.woff2': '@fontsource/barlow/files/barlow-latin-600-normal.woff2',
 };
 function loadAssets() {
   const map = new Map();
