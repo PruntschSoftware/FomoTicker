@@ -167,6 +167,7 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
   const priceLimit = createLimiter(120, 60 * 1000);
   const logoLimit = createLimiter(600, 60 * 1000);
   const wantLimit = createLimiter(1, 24 * 60 * 60 * 1000); // "Will ich haben": 1 Klick pro IP und Tag (nur im Speicher)
+  const viewLimit = createLimiter(1, 10 * 60 * 1000); // Seitenaufruf Ticker: pro IP höchstens einer in 10 Minuten (nur im Speicher)
   const tickerSite = createTickerSite(cfg, { bump: (key) => bumpCounter(pool, key).catch(() => {}) });
   const tgListed = new Map(); // isin -> { at, ok }
   const logos = new Map();    // "s/NVDA" | "i/DE…" -> { at, body: Buffer | null }
@@ -542,7 +543,13 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
   }
 
   const handler = async function handler(req, res) {
-    const url = new URL(req.url, 'http://localhost');
+    let url;
+    try {
+      // Führende Mehrfach-Schrägstriche ("//.env", "//%2e%2e/…" von Scannern) würden sonst als Hostname gelesen
+      url = new URL(String(req.url || '/').replace(/^\/+/, '/'), 'http://localhost');
+    } catch {
+      return send(res, 400, { error: 'ungültige Adresse' });
+    }
     const route = `${req.method} ${url.pathname}`;
     try {
       // Produktseite des Tickers (eigene Domain, /ticker, Bilder, robots.txt, Sitemap)
@@ -584,6 +591,15 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
           // Ticker-Popup auf der Watchlist-Seite wurde angezeigt (per sendBeacon, einmal pro Besucher)
           bumpCounter(pool, 'ticker_pop').catch(() => {});
           return send(res, 204, '', 'text/plain');
+        case 'POST /ticker/view': {
+          // Aufruf der Produktseite, gemeldet vom Skript der Seite. Header gegen simple Bots, IP nur flüchtig fürs Limit.
+          if (req.headers['x-ticker'] === '1' && viewLimit(clientIp(req))) {
+            let b = {};
+            try { b = JSON.parse((await readBody(req)).toString('utf8') || '{}') || {}; } catch { b = {}; }
+            tickerSite.view({ lang: b.l === 'de' ? 'de' : 'en', src: String(b.s || '').slice(0, 4), referer: String(b.r || '').slice(0, 300), ua: req.headers['user-agent'] });
+          }
+          return send(res, 204, '', 'text/plain');
+        }
         case 'POST /ticker/try':
           // Jemand hat auf der Produktseite eine eigene Aktie aufs Display gelegt (einmal pro Seitenaufruf)
           if (req.headers['x-ticker'] === '1') bumpCounter(pool, 'ticker_try').catch(() => {});

@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { createApp } from './app.js';
 import { checkConfig, config } from './config.js';
-import { createCacheStore, createPool, deviceStats, migrate, modelStats, resetSocialCountersOnce, resetTickerViewsOnce, startPaywallOnce, updateDaily } from './db.js';
+import { createCacheStore, createPool, deviceStats, migrate, modelStats, resetSocialCountersOnce, resetTickerPageViewsOnce, resetTickerViewsOnce, startPaywallOnce, updateDaily } from './db.js';
 import { modelName } from './models.js';
 import { createProviders } from './providers.js';
 import { createQuoteCache } from './quotes.js';
@@ -25,6 +25,8 @@ const pool = createPool(config);
 await migrate(pool);
 await resetSocialCountersOnce(pool, '2026-11-27').catch((err) => console.warn('Social-Zähler zurücksetzen:', err.message));
 await resetTickerViewsOnce(pool, '2026-11-29').catch((err) => console.warn('Ticker-Aufrufe zuruecksetzen:', err.message));
+// 30.11.2026: Die Zahl bestand fast nur aus Scanner-Abrufen der neuen Domain (gezählt wurde der HTML-Abruf)
+await resetTickerPageViewsOnce(pool, '2026-11-30').catch((err) => console.warn('Ticker-Seitenaufrufe zuruecksetzen:', err.message));
 if (config.paywallEnabled) await startPaywallOnce(pool, config.trialDays);
 
 const store = createCacheStore(pool);
@@ -113,7 +115,14 @@ const eu = {
 };
 
 const handler = createApp({ cfg: config, pool, quotes, series, directory, eu, stripe });
-const server = http.createServer(handler);
+const server = http.createServer((req, res) => {
+  // Sicherheitsnetz: ein Fehler in einer einzelnen Anfrage darf nie den ganzen Server beenden
+  Promise.resolve().then(() => handler(req, res)).catch((err) => {
+    console.error(`${req.method} ${req.url} fehlgeschlagen:`, err);
+    if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain' });
+    res.end();
+  });
+});
 console.log(`Statistik-Dashboard: ${config.publicUrl}/stats?k=${handler.statsKey}`);
 server.listen(config.port, () => {
   console.log(`${config.appName}-Backend läuft auf Port ${config.port} – Kurse: ${qp.name}${qp.extendedHours ? ' (inkl. Vor-/Nachbörse)' : ''}, Charts: ${sp?.name || '–'}, Suche: ${dp?.name || '–'}, ${config.paywallEnabled ? 'Abo aktiv' : 'kostenlos'}`);

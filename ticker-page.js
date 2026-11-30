@@ -466,6 +466,12 @@ const { T, SAMPLE } = ${data};
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Aufruf melden: gezählt wird nur, wenn ein Browser dieses Skript ausführt (Scanner laden nur das HTML)
+try {
+  fetch('/ticker/view', { method: 'POST', keepalive: true, headers: { 'X-Ticker': '1', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ l: document.documentElement.lang, s: new URLSearchParams(location.search).get('src') || '', r: document.referrer || '' }) }).catch(() => {});
+} catch { /* egal */ }
+
 // "Will ich haben": nur zählen, im Browser merken
 const KEY = 'ticker-want-v1', m = $('m'), wants = [...document.querySelectorAll('[data-want]')];
 function counted() { m.classList.add('counted'); for (const b of wants) { b.disabled = true; b.textContent = T.counted; } $('bar').hidden = true; }

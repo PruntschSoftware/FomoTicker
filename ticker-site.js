@@ -44,7 +44,8 @@ export function createTickerSite(cfg, { bump = () => {} } = {}) {
   const withSrc = (to, url) => { const s = url.searchParams.get('src'); return s === 'w' || s === 'wb' ? `${to}?src=${s}` : to; };
 
   // Herkunft nur grob aus dem Referer: Suchmaschine, Social, eigene Seite; sonst direkt/unbekannt
-  const ownHosts = new Set([...hosts, (() => { try { return new URL(pub).hostname.toLowerCase(); } catch { return ''; } })()]);
+  // "Eigene Seite" sind nur die Adressen, unter denen die Produktseite selbst läuft (nicht die Watchlist im Backend)
+  const ownHosts = site ? hosts : new Set([(() => { try { return new URL(pub).hostname.toLowerCase(); } catch { return ''; } })()]);
   function sourceOf(referer) {
     let h = '';
     try { h = new URL(String(referer || '')).hostname.toLowerCase(); } catch { return ''; }
@@ -54,18 +55,24 @@ export function createTickerSite(cfg, { bump = () => {} } = {}) {
     return '';
   }
 
+  /**
+   * Zählt einen Aufruf der Produktseite. Gemeldet wird er vom Skript der Seite (POST /ticker/view),
+   * nicht beim Abruf des HTML: Scanner und Bots laden nur das HTML und zählten sonst als Besucher.
+   * Nicht gezählt: bekannte Bots und Wechsel innerhalb der Seite (z. B. Sprache umschalten).
+   */
+  function view({ lang, src, referer, ua }) {
+    const from = src === 'w' || src === 'wb' ? 'watchlist' : sourceOf(referer);
+    if (BOT.test(String(ua || '')) || from === 'self') return false;
+    bump('ticker_view');
+    if (src === 'w') bump('ticker_view_w');
+    if (src === 'wb') bump('ticker_view_wb');
+    if (from === 'search') bump('ticker_from_search');
+    if (from === 'social') bump('ticker_from_social');
+    if (lang === 'de') bump('ticker_lang_de');
+    return true;
+  }
+
   function page(req, res, url, lang) {
-    const s = url.searchParams.get('src');
-    const from = s === 'w' || s === 'wb' ? 'watchlist' : sourceOf(req.headers.referer);
-    // Gezählt wird ohne Bots und ohne Wechsel innerhalb der Seite (z. B. Sprache umschalten)
-    if (!BOT.test(String(req.headers['user-agent'] || '')) && from !== 'self') {
-      bump('ticker_view');
-      if (s === 'w') bump('ticker_view_w');
-      if (s === 'wb') bump('ticker_view_wb');
-      if (from === 'search') bump('ticker_from_search');
-      if (from === 'social') bump('ticker_from_social');
-      if (lang === 'de') bump('ticker_lang_de');
-    }
     text(res, 200, tickerPage(cfg, { lang, urls: urlsFor(lang) }), 'text/html; charset=utf-8', { 'Content-Language': lang, 'Cache-Control': 'no-store' });
     return true;
   }
@@ -108,7 +115,7 @@ export function createTickerSite(cfg, { bump = () => {} } = {}) {
   }
 
   /** Beantwortet die Anfrage, wenn sie zur Produktseite gehört; sonst false (weiter im Backend) */
-  return function handle(req, res, url) {
+  function handle(req, res, url) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return false;
     const host = String(req.headers.host || '').toLowerCase().split(':')[0];
     const path = url.pathname.replace(/\/+$/, '') || '/';
@@ -116,8 +123,14 @@ export function createTickerSite(cfg, { bump = () => {} } = {}) {
     if (a) return asset(req, res, a[1]);
 
     if (hosts.has(host)) {
-      // Nebenadressen (www, weitere Domains) führen auf die eine Hauptadresse
-      if (host !== siteHost) { redirect(res, 301, `${site}${path === '/de' ? '/de' : '/'}`); return true; }
+      if (host !== siteHost) {
+        // Nebenadressen (ohne www, weitere Domains): nur die Seiten selbst führen auf die Hauptadresse.
+        // Alles andere (Watchlist /w/…, API) geht normal ans Backend, sonst landet z. B. der QR-Code der Uhr auf der Produktseite.
+        if (path === '/' || path === '/en' || path === '/ticker' || path === '/ticker/en') { redirect(res, 301, withSrc(`${site}/`, url)); return true; }
+        if (path === '/de' || path === '/ticker/de') { redirect(res, 301, withSrc(`${site}/de`, url)); return true; }
+        if (path === '/robots.txt' || path === '/sitemap.xml') { redirect(res, 301, `${site}${path}`); return true; }
+        return false;
+      }
       if (path === '/') return page(req, res, url, 'en');
       if (path === '/de') return page(req, res, url, 'de');
       if (path === '/robots.txt') return robots(res, site, true);
@@ -135,5 +148,7 @@ export function createTickerSite(cfg, { bump = () => {} } = {}) {
     if (path === '/robots.txt') return robots(res, pub, !site);
     if (path === '/sitemap.xml' && !site) return sitemap(res);
     return false;
-  };
+  }
+  handle.view = view;
+  return handle;
 }

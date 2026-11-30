@@ -110,6 +110,20 @@ export async function resetTickerViewsOnce(pool, tag) {
   );
 }
 
+/** Aufrufzähler der Ticker-Produktseite (gesamt, Herkunft, Sprache) einmalig auf 0; Popup, "Will ich haben", Klicks bleiben */
+export async function resetTickerPageViewsOnce(pool, tag) {
+  await pool.query(
+    `WITH flag AS (
+       INSERT INTO app_state (key, value) VALUES ($1, now()::text)
+       ON CONFLICT (key) DO NOTHING
+       RETURNING key
+     )
+     DELETE FROM app_state
+      WHERE EXISTS (SELECT 1 FROM flag) AND (key LIKE 'ticker\\_view%' OR key LIKE 'ticker\\_from\\_%' OR key LIKE 'ticker\\_lang\\_%')`,
+    [`reset_ticker_pageviews_${tag}`],
+  );
+}
+
 // Ohne 0/O/1/I, damit der Code auf der Uhr eindeutig lesbar ist
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
