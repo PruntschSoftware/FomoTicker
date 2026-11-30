@@ -10,6 +10,7 @@ import { verifyWebhook } from './stripe.js';
 import { pickLang } from './watchlist-page.js';
 import { euKey, ISIN_RE, labelFromName, parseEuKey } from './eu.js';
 import { createTickerSite } from './ticker-site.js';
+import { API_CSP, baseHeaders, sealHtml } from './security.js';
 
 const MAX_BODY = 64 * 1024;
 
@@ -36,15 +37,33 @@ function readBody(req) {
 
 function send(res, status, body, type = 'application/json; charset=utf-8', extra = {}) {
   const payload = typeof body === 'string' ? body : JSON.stringify(body);
-  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', ...extra });
+  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Content-Security-Policy': API_CSP, ...extra });
   res.end(payload);
 }
 const json = (res, status, body) => send(res, status, body);
-const html = (res, status, body) => send(res, status, body, 'text/html; charset=utf-8');
+// HTML-Seiten bekommen ihre eigene Content-Security-Policy (Skripte nur mit Nonce, siehe security.js)
+const html = (res, status, body, opts) => {
+  const page = sealHtml(body, opts);
+  send(res, status, page.body, 'text/html; charset=utf-8', page.headers);
+};
 
+const IP_RE = /^[0-9a-fA-F:.]{3,45}$/;
+/**
+ * Adresse des Aufrufers für die Limits. Railway setzt X-Real-IP am Rand selbst und überschreibt
+ * mitgeschickte Werte; ein Angreifer kann sich damit nicht als jemand anderes ausgeben.
+ * X-Forwarded-For bleibt nur als Ersatz, falls der Header einmal fehlt.
+ */
 function clientIp(req) {
+  const real = String(req.headers['x-real-ip'] || '').trim();
+  if (IP_RE.test(real)) return real;
   const fwd = req.headers['x-forwarded-for'];
   return (fwd ? String(fwd).split(',')[0] : req.socket.remoteAddress || '').trim();
+}
+
+function prune(map, now) {
+  // Erst Abgelaufenes entfernen; nur wenn das nicht reicht, alles (schützt den Speicher, ohne Limits grundlos zu vergessen)
+  for (const [k, e] of map) if (now > e.reset) map.delete(k);
+  if (map.size > 10000) map.clear();
 }
 
 // Einfaches Rate-Limit pro IP und Zweck (pro Instanz, reicht für den Start)
@@ -54,12 +73,30 @@ function createLimiter(limit, windowMs) {
     const now = Date.now();
     const entry = hits.get(key);
     if (!entry || now > entry.reset) {
-      if (hits.size > 10000) hits.clear();
+      if (hits.size > 10000) prune(hits, now);
       hits.set(key, { count: 1, reset: now + windowMs });
       return true;
     }
     entry.count++;
     return entry.count <= limit;
+  };
+}
+
+// Wie createLimiter, zählt aber verschiedene Werte: derselbe Wert kostet nur einmal je Zeitfenster
+function createDistinctLimiter(limit, windowMs) {
+  const hits = new Map();
+  return (key, value) => {
+    const now = Date.now();
+    let entry = hits.get(key);
+    if (!entry || now > entry.reset) {
+      if (hits.size > 10000) prune(hits, now);
+      entry = { seen: new Set(), reset: now + windowMs };
+      hits.set(key, entry);
+    }
+    if (entry.seen.has(value)) return true;
+    if (entry.seen.size >= limit) return false;
+    entry.seen.add(value);
+    return true;
   };
 }
 
@@ -168,6 +205,15 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
   const logoLimit = createLimiter(600, 60 * 1000);
   const wantLimit = createLimiter(1, 24 * 60 * 60 * 1000); // "Will ich haben": 1 Klick pro IP und Tag (nur im Speicher)
   const viewLimit = createLimiter(1, 10 * 60 * 1000); // Seitenaufruf Ticker: pro IP höchstens einer in 10 Minuten (nur im Speicher)
+  const apiLimit = createLimiter(600, 60 * 1000);          // Uhr-Schnittstelle /v1: weit über jedem echten Takt, bremst nur Fluten
+  const countLimit = createLimiter(10, 60 * 60 * 1000);    // Zähler (Popup, Karte, Klicks): je IP und Zähler höchstens 10 pro Stunde
+  const newKeyLimit = createDistinctLimiter(40, 10 * 60 * 1000); // /api/prices: je IP höchstens 40 neue Symbole in 10 Minuten
+  const euIpLimit = createLimiter(60, 60 * 1000);          // Suche bei den deutschen Handelsplätzen: je IP …
+  const euAllLimit = createLimiter(240, 60 * 1000);        // … und insgesamt (schont die fremden Seiten, von denen die Kurse kommen)
+  const logoFetchLimit = createLimiter(240, 60 * 1000);    // neue Logos beim Fremdanbieter holen: insgesamt
+  const euCache = new Map();  // Suchbegriff -> { at, results }
+  let logoBytes = 0;
+  let healthAt = 0;
   const tickerSite = createTickerSite(cfg, { bump: (key) => bumpCounter(pool, key).catch(() => {}) });
   const tgListed = new Map(); // isin -> { at, ok }
   const logos = new Map();    // "s/NVDA" | "i/DE…" -> { at, body: Buffer | null }
@@ -445,7 +491,17 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
     if (!searchLimit(clientIp(req))) return json(res, 429, { error: 'zu viele Anfragen' });
     const q = String(url.searchParams.get('q') || '').slice(0, 60);
     if (url.searchParams.get('scope') === 'eu') {
-      return json(res, 200, { results: await searchEu(q) });
+      // Jede dieser Suchen fragt fremde Seiten ab: gleiche Begriffe kurz merken, den Rest begrenzen
+      const term = q.trim().toLowerCase();
+      const hit = euCache.get(term);
+      if (hit && Date.now() - hit.at < 10 * 60 * 1000) return json(res, 200, { results: hit.results });
+      if (!euIpLimit(clientIp(req)) || !euAllLimit('all')) return json(res, 429, { error: 'zu viele Anfragen' });
+      const results = await searchEu(q);
+      if (results.length) {
+        if (euCache.size > 500) euCache.clear();
+        euCache.set(term, { at: Date.now(), results });
+      }
+      return json(res, 200, { results });
     }
     const results = (directory ? directory.search(q, 12) : []).map((r) => ({
       ...r,
@@ -498,7 +554,11 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
   // Aktuelle Kurse für die Watchlist-Seite (nur aus dem gemeinsamen Cache, max. 10 Werte)
   async function handlePrices(req, res, url) {
     if (!priceLimit(clientIp(req))) return json(res, 429, { error: 'zu viele Anfragen' });
-    const keys = parseSymbols(url.searchParams.get('k'), cfg.maxSymbols);
+    // Ein Symbol, das noch nicht im Cache liegt, löst einen Abruf beim Datenanbieter aus. Ohne Grenze könnte
+    // jeder von außen das Kontingent verbrauchen, deshalb je IP nur begrenzt viele neue Symbole.
+    const ip = clientIp(req);
+    const keys = parseSymbols(url.searchParams.get('k'), cfg.maxSymbols)
+      .filter((k) => DEMO_RE.test(k) || quotes.ageOf?.(k) != null || newKeyLimit(ip, k));
     if (!keys.length) return json(res, 200, { q: {} });
     const [raw, ser] = await Promise.all([
       getWithDemo(quotes, keys).catch(() => ({})),
@@ -524,14 +584,17 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
     const cacheKey = `${kind}/${id}`;
     let hit = logos.get(cacheKey);
     if (!hit || Date.now() - hit.at > (hit.body ? 7 : 1) * 86400 * 1000) {
+      // Nicht beliebig viele neue Logos pro Minute beim Fremdanbieter holen (nicht merken: später erneut versuchen)
+      if (!logoFetchLimit('all')) { res.writeHead(404, { 'Cache-Control': 'no-store' }); return res.end(); }
       let body = null;
       try {
         const path = kind === 'i' ? `isin/${id}` : `symbol/${encodeURIComponent(id)}`;
         const r = await fetch(`https://assets.parqet.com/logos/${path}?format=png`, { signal: AbortSignal.timeout(5000) });
         if (r.ok && /image\//.test(r.headers.get('content-type') || '')) body = Buffer.from(await r.arrayBuffer());
       } catch { body = null; }
-      if (logos.size > 3000) logos.clear();
+      if (logos.size > 3000 || logoBytes > 48 * 1024 * 1024) { logos.clear(); logoBytes = 0; }
       hit = { at: Date.now(), body: body && body.length < 200 * 1024 ? body : null };
+      logoBytes += hit.body ? hit.body.length : 0;
       logos.set(cacheKey, hit);
     }
     if (!hit.body) {
@@ -551,13 +614,25 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
       return send(res, 400, { error: 'ungültige Adresse' });
     }
     const route = `${req.method} ${url.pathname}`;
+    baseHeaders(res);
+    if (!['GET', 'HEAD', 'POST', 'PUT'].includes(req.method)) {
+      return send(res, 405, { error: 'Methode nicht erlaubt' }, undefined, { Allow: 'GET, HEAD, POST, PUT' });
+    }
     try {
       // Produktseite des Tickers (eigene Domain, /ticker, Bilder, robots.txt, Sitemap)
       if (tickerSite(req, res, url)) return;
+      // Alles außer den beiden Einstiegsseiten gehört nicht in Suchmaschinen (Watchlists, Dashboard, Schnittstellen)
+      if (route !== 'GET /' && route !== 'GET /w') res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      if (url.pathname.startsWith('/v1/') && !apiLimit(clientIp(req))) return json(res, 429, { error: 'zu viele Anfragen' });
       switch (route) {
         case 'GET /health':
-          await pool.query('SELECT 1');
+          // Datenbank höchstens alle 5 s prüfen, egal wie oft von außen gefragt wird
+          if (Date.now() - healthAt > 5000) { await pool.query('SELECT 1'); healthAt = Date.now(); }
           return json(res, 200, { ok: true });
+        case 'GET /api/stats/net':
+          // Diagnose (nur mit Dashboard-Schlüssel): welche Adresse sieht der Server für diesen Aufruf?
+          if (!keyOk(url)) return json(res, 404, { error: 'nicht gefunden' });
+          return json(res, 200, { ip: clientIp(req), realIp: req.headers['x-real-ip'] || null, forwardedFor: req.headers['x-forwarded-for'] || null, remote: req.socket.remoteAddress || null });
         case 'POST /v1/register':
           return await handleRegister(req, res);
         case 'GET /v1/quotes':
@@ -589,7 +664,7 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
           return res.end(TICKER_PHOTO);
         case 'POST /ticker/pop':
           // Ticker-Popup auf der Watchlist-Seite wurde angezeigt (per sendBeacon, einmal pro Besucher)
-          bumpCounter(pool, 'ticker_pop').catch(() => {});
+          if (countLimit(`${clientIp(req)}:pop`)) bumpCounter(pool, 'ticker_pop').catch(() => {});
           return send(res, 204, '', 'text/plain');
         case 'POST /ticker/view': {
           // Aufruf der Produktseite, gemeldet vom Skript der Seite. Header gegen simple Bots, IP nur flüchtig fürs Limit.
@@ -602,7 +677,7 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
         }
         case 'POST /ticker/try':
           // Jemand hat auf der Produktseite eine eigene Aktie aufs Display gelegt (einmal pro Seitenaufruf)
-          if (req.headers['x-ticker'] === '1') bumpCounter(pool, 'ticker_try').catch(() => {});
+          if (req.headers['x-ticker'] === '1' && countLimit(`${clientIp(req)}:try`)) bumpCounter(pool, 'ticker_try').catch(() => {});
           return send(res, 204, '', 'text/plain');
         case 'POST /ticker/want':
           // Kein Formular, keine Daten: nur zählen. Header gegen simple Bots, IP nur flüchtig fürs Limit.
@@ -610,7 +685,7 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
           return send(res, 204, '', 'text/plain');
         case 'GET /stats':
           if (!keyOk(url)) return json(res, 404, { error: 'nicht gefunden' });
-          return html(res, 200, statsPage({ appName: cfg.appName }));
+          return html(res, 200, statsPage({ appName: cfg.appName }), { googleFonts: true });
         default: {
           const page = url.pathname.match(/^\/w\/([A-Za-z0-9]{6})$/);
           if (page && req.method === 'GET') {
@@ -624,7 +699,7 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
           // Social-Links der Watchlist-Seite: Klick zählen, dann weiterleiten (Ziele nur aus der Konfiguration)
           // Social-Karte wurde angezeigt (einmal pro Seitenaufruf, per sendBeacon)
           if (url.pathname === '/go/seen' && req.method === 'POST') {
-            if (cfg.social?.name) bumpCounter(pool, 'social_view_card').catch(() => {});
+            if (cfg.social?.name && countLimit(`${clientIp(req)}:card`)) bumpCounter(pool, 'social_view_card').catch(() => {});
             return send(res, 204, '', 'text/plain');
           }
           const go = url.pathname.match(/^\/go\/(tiktok|instagram|youtube)$/);
@@ -633,7 +708,7 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
             if (!target) return json(res, 404, { error: 'nicht gefunden' });
             // Klicks von der Ticker-Seite getrennt zählen, damit die Klickrate der Watchlist-Karte stimmt
             const src = url.searchParams.get('src') === 'ticker' ? 'ticker_click_' : 'social_click_';
-            bumpCounter(pool, `${src}${go[1]}`).catch(() => {});
+            if (countLimit(`${clientIp(req)}:${src}${go[1]}`)) bumpCounter(pool, `${src}${go[1]}`).catch(() => {});
             res.writeHead(302, { Location: target, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
             return res.end();
           }

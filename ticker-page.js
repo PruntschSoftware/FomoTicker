@@ -2,6 +2,7 @@
 // Speichert keine personenbezogenen Daten: Der Klick auf "Will ich haben" erhöht nur einen Zähler.
 // Produktname, Markenname und Social-Links kommen ausschließlich aus der Umgebung, nicht aus dem Repo.
 import { readFileSync } from 'node:fs';
+import { NONCE } from './security.js';
 import { createRequire } from 'node:module';
 
 const esc = (s) =>
@@ -461,7 +462,7 @@ ${FONT_PRELOAD}
   <span>${esc(name)}${brand ? ` ${esc(L.by)} ${esc(brand)}` : ''}</span>
   <span>${esc(L.legal)}${legal ? ' ' + legal : ''}</span>
 </div></footer>
-<script>
+<script nonce="${NONCE}">
 const { T, SAMPLE } = ${data};
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;

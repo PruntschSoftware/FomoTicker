@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tickerLang, tickerPage } from './ticker-page.js';
+import { sealHtml } from './security.js';
 
 const requireFile = createRequire(import.meta.url);
 const TYPES = { jpg: 'image/jpeg', webp: 'image/webp', mp4: 'video/mp4', svg: 'image/svg+xml', woff2: 'font/woff2' };
@@ -73,7 +74,8 @@ export function createTickerSite(cfg, { bump = () => {} } = {}) {
   }
 
   function page(req, res, url, lang) {
-    text(res, 200, tickerPage(cfg, { lang, urls: urlsFor(lang) }), 'text/html; charset=utf-8', { 'Content-Language': lang, 'Cache-Control': 'no-store' });
+    const sealed = sealHtml(tickerPage(cfg, { lang, urls: urlsFor(lang) }));
+    text(res, 200, sealed.body, 'text/html; charset=utf-8', { 'Content-Language': lang, 'Cache-Control': 'no-store', ...sealed.headers });
     return true;
   }
 

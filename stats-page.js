@@ -1,6 +1,8 @@
 // Live-Dashboard für die Nutzungsstatistik (nur Summen). Lädt /api/stats jede Minute neu.
 // Der Schlüssel kommt aus dem Link (?k=…) und wird nur an /api/stats weitergereicht.
 
+import { NONCE } from './security.js';
+
 export function statsPage({ appName = 'StockTicker' } = {}) {
   return `<!doctype html>
 <html lang="de">
@@ -122,7 +124,7 @@ dt { color: var(--muted); } dd { margin: 0; font-family: var(--mono); text-align
     <section><h2>Zusammensetzung</h2><dl id="mix"></dl></section>
   </div>
 </div>
-<script>
+<script nonce="${NONCE}">
 const key = new URLSearchParams(location.search).get('k') || '';
 const LANG = { en: 'Englisch', de: 'Deutsch', fr: 'Französisch', es: 'Spanisch', it: 'Italienisch', nl: 'Niederländisch',
   pl: 'Polnisch', pt: 'Portugiesisch', sv: 'Schwedisch', da: 'Dänisch', nb: 'Norwegisch', fi: 'Finnisch', cs: 'Tschechisch',

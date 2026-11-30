@@ -123,8 +123,32 @@ const server = http.createServer((req, res) => {
     res.end();
   });
 });
+// Langsame oder hängende Verbindungen nicht ewig offen halten (Standard wären 60 s für die Kopfzeilen, 5 min je Anfrage)
+server.headersTimeout = 15 * 1000;
+server.requestTimeout = 30 * 1000;
+server.maxHeadersCount = 100;
+server.on('clientError', (err, socket) => {
+  // Kaputte Anfragen (z. B. von Scannern) ruhig beenden statt als Fehler durchzureichen
+  if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n'); else socket.destroy();
+});
+
+// Ein Fehler in einer Hintergrundaufgabe (Kurs-Vorwärmer, Cache speichern …) darf den Server nicht beenden.
+// Erst wenn sich Fehler häufen, neu starten lassen, statt in einem kaputten Zustand weiterzulaufen.
+let listening = false;
+const recent = [];
+function survive(kind, err) {
+  console.error(`${kind}:`, err);
+  const now = Date.now();
+  recent.push(now);
+  while (recent.length && now - recent[0] > 60 * 1000) recent.shift();
+  if (!listening || recent.length > 20) process.exit(1);
+}
+process.on('unhandledRejection', (err) => survive('Unbehandelter Fehler (Promise)', err));
+process.on('uncaughtException', (err) => survive('Unbehandelter Fehler', err));
+
 console.log(`Statistik-Dashboard: ${config.publicUrl}/stats?k=${handler.statsKey}`);
 server.listen(config.port, () => {
+  listening = true;
   console.log(`${config.appName}-Backend läuft auf Port ${config.port} – Kurse: ${qp.name}${qp.extendedHours ? ' (inkl. Vor-/Nachbörse)' : ''}, Charts: ${sp?.name || '–'}, Suche: ${dp?.name || '–'}, ${config.paywallEnabled ? 'Abo aktiv' : 'kostenlos'}`);
 });
 

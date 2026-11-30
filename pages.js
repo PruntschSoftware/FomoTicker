@@ -1,5 +1,6 @@
 // Schlichte, mobilfreundliche HTML-Seiten für die Aktivierung.
 import { T } from './watchlist-page.js';
+import { NONCE } from './security.js';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -96,11 +97,12 @@ export function watchlistCodePage(cfg, { code = '', error = '', lang = 'en' } = 
     <h1>${esc(L.title)}</h1>
     <p>${esc(L.codeIntro)}</p>
     ${error ? `<div class="msg">${esc(error === true ? L.notFound : error)}</div>` : ''}
-    <form method="get" action="/w" onsubmit="event.preventDefault();var c=this.code.value.trim().toUpperCase();if(c.length===6)location.href='/w/'+c;">
+    <form method="get" action="/w" id="codeform">
       <label for="code">${esc(L.codeLabel)}</label>
       <input id="code" name="code" value="${esc(code)}" maxlength="6" autocomplete="off" autocapitalize="characters" required autofocus>
       <button type="submit">${esc(L.next)}</button>
     </form>
+    <script nonce="${NONCE}">document.getElementById('codeform').addEventListener('submit', function (e) { e.preventDefault(); var c = this.code.value.trim().toUpperCase(); if (c.length === 6) location.href = '/w/' + c; });</script>
   `, lang);
 }
 

@@ -2,6 +2,7 @@
 // Sprache: Browser (Accept-Language), sonst Sprache der Uhr (ab App 1.7); de, en, fr, es, it.
 
 import { readFileSync } from 'node:fs';
+import { NONCE } from './security.js';
 import { createRequire } from 'node:module';
 
 const esc = (s) =>
@@ -597,7 +598,7 @@ export function watchlistPage(cfg, { code, max, lang = 'en' }) {
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 ${tickerPopup(cfg, L)}
-<script>(${client.toString()})(${data});</script>
+<script nonce="${NONCE}">(${client.toString()})(${data});</script>
 </body>
 </html>`;
 }
