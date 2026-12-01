@@ -338,6 +338,15 @@ export function tickerPage(cfg, { lang = 'en', urls = {} } = {}) {
       image: [abs('/ticker/a/desk-1600.jpg'), abs('/ticker/a/device-1400.jpg')],
       ...(brand ? { brand: { '@type': 'Brand', name: brand } } : {}),
       ...(urls.self ? { url: urls.self } : {}),
+      // Google verlangt für den Produkt-Eintrag ein Angebot, eine Bewertung oder Rezensionen. Bewertungen gibt es
+      // keine, also der geplante Preis – ehrlich als "derzeit nicht erhältlich", solange der Ticker nicht verkauft wird.
+      offers: {
+        '@type': 'Offer',
+        price: L.priceValue.replace(/[^\d.,]/g, '').replace(',', '.'),
+        priceCurrency: 'EUR',
+        availability: 'https://schema.org/OutOfStock',
+        ...(urls.self ? { url: urls.self } : {}),
+      },
     },
     {
       '@context': 'https://schema.org', '@type': 'FAQPage',
