@@ -374,6 +374,7 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
       fromSocial: t.from_social || 0, // Aufrufe über TikTok, Instagram, YouTube
       german: t.lang_de || 0, // Aufrufe der deutschen Fassung
       tries: t.try || 0, // eigene Aktie auf dem Display ausprobiert
+      pages: { home: t.view_p_home || 0, how: t.view_p_how || 0, desk: t.view_p_desk || 0, gift: t.view_p_gift || 0 }, // Aufrufe je Seite (inkl. Wechsel zwischen den Seiten)
       site: cfg.ticker?.url || '', // Adresse der Produktseite (für "dieses Gerät nicht mitzählen" im Dashboard)
     };
     return {
@@ -674,10 +675,14 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
           return send(res, 204, '', 'text/plain');
         case 'POST /ticker/view': {
           // Aufruf der Produktseite, gemeldet vom Skript der Seite. Header gegen simple Bots, IP nur flüchtig fürs Limit.
-          if (req.headers['x-ticker'] === '1' && viewLimit(clientIp(req))) {
+          if (req.headers['x-ticker'] === '1') {
             let b = {};
             try { b = JSON.parse((await readBody(req)).toString('utf8') || '{}') || {}; } catch { b = {}; }
-            tickerSite.view({ lang: b.l === 'de' ? 'de' : 'en', src: String(b.s || '').slice(0, 4), referer: String(b.r || '').slice(0, 300), ua: req.headers['user-agent'] });
+            // Seite aus dem gemeldeten Pfad (nur bekannte Seiten); das Limit gilt je Adresse und Seite
+            const page = tickerSite.pageId(String(b.p || '/').slice(0, 80)) || 'home';
+            if (viewLimit(`${clientIp(req)}:${page}`)) {
+              tickerSite.view({ lang: b.l === 'de' ? 'de' : 'en', src: String(b.s || '').slice(0, 4), referer: String(b.r || '').slice(0, 300), ua: req.headers['user-agent'], page });
+            }
           }
           return send(res, 204, '', 'text/plain');
         }

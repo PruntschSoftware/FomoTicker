@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { NONCE } from './security.js';
 import { createRequire } from 'node:module';
 
-const esc = (s) =>
+export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export const TICKER_T = {
@@ -57,13 +57,49 @@ export const TICKER_T = {
       'Open your list in the browser and add your stocks. Search by name, ticker, ISIN or WKN.',
       'Put it on your desk. It keeps itself up to date.',
     ],
+    nav: { home: 'Ticker', how: 'How it works', desk: 'Desk guide', gift: 'Gift idea' },
+    navLabel: 'Pages',
+    showH: 'What the display shows',
+    showP: 'Three things, large enough to read at a glance.',
+    show: [
+      ['Symbol', 'The ticker symbol of the stock or ETF, white on black on the left.'],
+      ['Price', 'The current price in large digits.'],
+      ['Change on the day', 'How far the price has moved today, in percent.'],
+    ],
+    showNote: 'When the price moves, only the numbers are redrawn. The rest of the screen stays still.',
+    showAlt2: 'The same ticker a little later: NVDA at 150.66, plus 0.90 percent',
+    whoH: 'Made for',
+    who: [
+      ['The office desk', 'Next to the monitor, the price is there when you look up. The phone stays in your pocket.'],
+      ['The home office', 'A quiet screen among the others: no sound, no light, no notifications.'],
+      ['A gift', 'For someone who follows the market and already has every app.'],
+    ],
+    cmpH: 'Phone app or ticker?',
+    cmpP: 'Both show the price. The difference is what comes with it.',
+    cmpCols: ['Broker or finance app', 'E-paper ticker'],
+    cmp: [
+      ['Checking a price', 'Unlock the phone, open the app', 'Look up'],
+      ['Notifications', 'Push messages, news, alerts', 'None'],
+      ['Screen', 'Backlit', 'E-paper, no backlight'],
+      ['Trading', 'One tap away', 'Not possible. It only displays'],
+      ['Depth', 'Charts, news, order book', 'Price and change on the day'],
+    ],
+    cmpNote: 'The app remains the right tool for research and orders. The ticker is for the quick look in between.',
+    moreH: 'Read more',
     faqH: 'Questions',
     faq: [
       ['Can I buy it yet?', 'Not yet. If enough people click “I want one”, the first small batch gets built. The planned price is €44.99.'],
+      ['When will it ship?', 'There is no date yet. The first batch is only built once enough people want one. Until then there is nothing to order and nothing to pay.'],
+      ['What exactly does the display show?', 'The ticker symbol, the current price and the change on the day in percent. No charts, no news.'],
       ['Which stocks does it show?', 'US and European stocks and ETFs. You search by name, ticker, ISIN or WKN and build your own list of up to 10.'],
+      ['Does it show European stocks in euros?', 'Yes. For many stocks and ETFs you can pick a German trading venue instead of the US listing. Those prices are in euros.'],
       ['Do I need an app?', 'No. You set it up once in your browser. After that the ticker runs on its own.'],
+      ['Does it need Wi-Fi?', 'Yes. The ticker fetches its prices over your Wi-Fi.'],
       ['Does the screen light up?', 'No. E-paper has no backlight. It reads like paper in daylight and stays dark at night, so nothing glows on your desk.'],
       ['How often do prices update?', 'Every minute.'],
+      ['Can I trade with it?', 'No. The ticker only displays prices. It has no connection to a broker and cannot place orders.'],
+      ['Can I change my list later?', 'Yes. You open your list in the browser and add or remove stocks whenever you like.'],
+      ['Do I have to sign up for “I want one”?', 'No. There is no sign-up and no email field. The click is only counted.'],
     ],
     closeH: 'Want one on your desk?',
     photoAlt: 'E-paper stock ticker in a matte black case showing NVDA at 151.20, plus 1.26 percent',
@@ -121,13 +157,49 @@ export const TICKER_T = {
       'Öffne deine Liste im Browser und füge deine Aktien hinzu. Suche nach Name, Kürzel, ISIN oder WKN.',
       'Stell ihn auf den Schreibtisch. Er hält sich selbst aktuell.',
     ],
+    nav: { home: 'Ticker', how: 'So funktioniert er', desk: 'Ratgeber', gift: 'Geschenkidee' },
+    navLabel: 'Seiten',
+    showH: 'Was das Display zeigt',
+    showP: 'Drei Dinge, groß genug für einen Blick.',
+    show: [
+      ['Kürzel', 'Das Börsenkürzel der Aktie oder des ETFs, links weiß auf schwarz.'],
+      ['Kurs', 'Der aktuelle Kurs in großen Ziffern.'],
+      ['Tagesänderung', 'Wie weit sich der Kurs heute bewegt hat, in Prozent.'],
+    ],
+    showNote: 'Ändert sich der Kurs, werden nur die Zahlen neu gezeichnet. Der Rest des Displays bleibt ruhig.',
+    showAlt2: 'Derselbe Ticker etwas später: NVDA bei 150,66 und plus 0,90 Prozent',
+    whoH: 'Gemacht für',
+    who: [
+      ['Den Schreibtisch im Büro', 'Neben dem Monitor ist der Kurs da, wenn du aufschaust. Das Handy bleibt in der Tasche.'],
+      ['Das Homeoffice', 'Ein ruhiger Bildschirm zwischen den anderen: kein Ton, kein Licht, kein Push.'],
+      ['Ein Geschenk', 'Für jemanden, der die Börse verfolgt und jede App schon hat.'],
+    ],
+    cmpH: 'Handy-App oder Ticker?',
+    cmpP: 'Beide zeigen den Kurs. Der Unterschied ist, was mitkommt.',
+    cmpCols: ['Broker- oder Finanz-App', 'E-Paper-Ticker'],
+    cmp: [
+      ['Kurs nachsehen', 'Handy entsperren, App öffnen', 'Aufschauen'],
+      ['Benachrichtigungen', 'Push, Nachrichten, Kursalarme', 'Keine'],
+      ['Bildschirm', 'Beleuchtet', 'E-Paper, ohne Beleuchtung'],
+      ['Handeln', 'Einen Fingertipp entfernt', 'Nicht möglich. Er zeigt nur an'],
+      ['Tiefe', 'Charts, Nachrichten, Orderbuch', 'Kurs und Tagesänderung'],
+    ],
+    cmpNote: 'Für Recherche und Orders bleibt die App das richtige Werkzeug. Der Ticker ist für den kurzen Blick zwischendurch.',
+    moreH: 'Mehr dazu',
     faqH: 'Fragen',
     faq: [
       ['Kann ich ihn schon kaufen?', 'Noch nicht. Wenn genug Leute auf „Will ich haben“ klicken, wird die erste kleine Charge gebaut. Der geplante Preis ist 44,99 €.'],
+      ['Wann wird er geliefert?', 'Einen Termin gibt es noch nicht. Die erste Charge wird erst gebaut, wenn genug Leute einen wollen. Bis dahin gibt es nichts zu bestellen und nichts zu bezahlen.'],
+      ['Was genau zeigt das Display?', 'Das Börsenkürzel, den aktuellen Kurs und die Tagesänderung in Prozent. Keine Charts, keine Nachrichten.'],
       ['Welche Aktien zeigt er?', 'Aktien und ETFs aus den USA und Europa. Du suchst nach Name, Kürzel, ISIN oder WKN und stellst dir deine eigene Liste mit bis zu 10 Werten zusammen.'],
+      ['Zeigt er europäische Aktien in Euro?', 'Ja. Bei vielen Aktien und ETFs kannst du statt der US-Börse einen deutschen Handelsplatz wählen. Diese Kurse sind in Euro.'],
       ['Brauche ich eine App?', 'Nein. Du richtest ihn einmal im Browser ein. Danach läuft der Ticker von allein.'],
+      ['Braucht er WLAN?', 'Ja. Der Ticker holt seine Kurse über dein WLAN.'],
       ['Leuchtet das Display?', 'Nein. E-Paper hat keine Hintergrundbeleuchtung. Bei Tageslicht liest es sich wie Papier, nachts bleibt es dunkel. Auf deinem Schreibtisch leuchtet nichts.'],
       ['Wie oft werden die Kurse aktualisiert?', 'Jede Minute.'],
+      ['Kann ich damit handeln?', 'Nein. Der Ticker zeigt nur Kurse an. Er ist mit keinem Broker verbunden und kann keine Orders aufgeben.'],
+      ['Kann ich meine Liste später ändern?', 'Ja. Du öffnest deine Liste im Browser und fügst Werte hinzu oder entfernst sie, wann du willst.'],
+      ['Muss ich mich für „Will ich haben“ anmelden?', 'Nein. Es gibt keine Anmeldung und kein E-Mail-Feld. Der Klick wird nur gezählt.'],
     ],
     closeH: 'Willst du einen auf deinem Schreibtisch?',
     photoAlt: 'E-Paper-Aktienticker im mattschwarzen Gehäuse, zeigt NVDA bei 151,20 und plus 1,26 Prozent',
@@ -147,7 +219,7 @@ export function tickerLang(acceptLanguage) {
   return 'en';
 }
 
-const SOCIAL_LABEL = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube' };
+export const SOCIAL_LABEL = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube' };
 const requireIcon = createRequire(import.meta.url);
 function loadIcon(name) {
   try {
@@ -159,13 +231,13 @@ function loadIcon(name) {
   }
 }
 const ICON = Object.fromEntries(Object.keys(SOCIAL_LABEL).map((n) => [n, loadIcon(n)]));
-const icon = (n) => (ICON[n] ? `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${ICON[n]}"/></svg>` : '');
+export const icon = (n) => (ICON[n] ? `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${ICON[n]}"/></svg>` : '');
 
 // Werte, die das Display im Wechsel zeigt, bis jemand eine eigene Aktie eingibt
 const SAMPLE = ['NVDA', 'AAPL', 'TSLA'];
 
 // Look der Marke wie im Produktvideo: dunkel, weiße Schrift, grüner Akzent, das echte Gerät groß im Bild
-const CSS = `
+export const CSS = `
 @font-face{font-family:"Inter";font-weight:100 900;font-display:swap;src:url(/ticker/a/inter.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(/ticker/a/bc-500.woff2) format("woff2")}
 :root{--bg:#0b0e13;--panel:#111722;--panel2:#161d2a;--line:#232c3b;--text:#f2f5f9;--soft:#c5cedb;--muted:#8d99ad;--accent:#2ee59d;--ink:#06210f;
@@ -218,8 +290,60 @@ h2{font-size:clamp(1.85rem,6.6vw,2.7rem);line-height:1.08;letter-spacing:-.035em
 .links a.instagram{background:linear-gradient(45deg,#f9a825,#e1306c 45%,#833ab4)}
 .links a.youtube{background:#ff0033}
 
-.feats,.try,.specs,.steps,.faq{padding-top:8px;padding-bottom:64px}
-@media(min-width:960px){.feats,.try,.specs,.steps,.faq{padding-bottom:104px}}
+.nav{display:flex;gap:6px;overflow-x:auto;padding-top:0;padding-bottom:10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;padding:8px 13px;border-radius:999px;font-size:.92rem;color:var(--soft);text-decoration:none;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--line)}
+.nav a:hover{color:var(--text)}
+.nav a[aria-current]{color:var(--ink);background:var(--accent);box-shadow:none;font-weight:650}
+.feats,.try,.specs,.steps,.faq,.show,.who,.cmp,.more{padding-top:8px;padding-bottom:64px}
+@media(min-width:960px){.feats,.try,.specs,.steps,.faq,.show,.who,.cmp,.more{padding-bottom:104px}}
+.lead{margin-top:10px;color:var(--soft);max-width:56ch}
+.showGrid{display:grid;gap:22px;margin-top:26px}
+@media(min-width:960px){.showGrid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center;margin-top:40px}}
+.pair{display:grid;gap:10px;margin:0}
+.pair img{width:100%;height:auto;border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 50px -28px #000}
+.pair figcaption{margin-top:4px;font-size:.92rem;color:var(--muted)}
+.keys{list-style:none;counter-reset:k;margin:0;padding:4px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.keys li{counter-increment:k;display:grid;grid-template-columns:34px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.keys li:last-child{border-bottom:0}
+.keys li:before{content:counter(k);display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(46,229,157,.12);color:var(--accent);font-weight:750}
+.keys h3,.trio h3,.moreGrid h3{font-size:1.05rem;letter-spacing:-.015em;font-weight:650}
+.keys p,.trio p,.moreGrid p{margin-top:3px;color:var(--muted);font-size:.95rem;line-height:1.45}
+.trio,.moreGrid{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:12px}
+@media(min-width:760px){.trio,.moreGrid{grid-template-columns:repeat(3,1fr);gap:16px}}
+@media(min-width:960px){.trio,.moreGrid{margin-top:40px}}
+.trio li{padding:20px;border-radius:18px;background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:inset 0 0 0 1px var(--line)}
+.moreGrid a{display:block;height:100%;padding:20px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;transition:box-shadow .12s}
+.moreGrid a:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+.moreGrid h3:after{content:" →";color:var(--accent)}
+.cmpT{margin-top:26px;max-width:820px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);padding:2px 18px}
+@media(min-width:960px){.cmpT{margin-top:40px}}
+.cmpT>div{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.cmpT>div:last-child{border-bottom:0}
+.cmpT .r{grid-column:1/-1;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.cmpT .hd span{font-size:.9rem;font-weight:650;color:var(--soft)}
+.cmpT .hd span:last-child,.cmpT .b{color:var(--accent)}
+.cmpT span{font-size:.97rem;line-height:1.4}
+.cmpT .a{color:var(--soft)}
+@media(min-width:760px){.cmpT>div{grid-template-columns:.8fr 1fr 1fr;align-items:baseline}.cmpT .r{grid-column:auto}.cmpT .hd:before{content:""}}
+.cmpNote{margin-top:16px;color:var(--muted);font-size:.95rem;max-width:62ch}
+.art{max-width:760px;padding-top:18px;padding-bottom:40px}
+.art h1{font-size:clamp(2.2rem,9vw,3.5rem);line-height:1.05}
+.art .sub{max-width:60ch}
+.art h2{margin-top:48px;font-size:clamp(1.5rem,5.4vw,2rem)}
+.art p{margin-top:14px;color:var(--soft)}
+.art ul,.art ol.n{margin:16px 0 0;padding:0 0 0 1.25em;display:block;color:var(--soft)}
+.art ol.n{list-style:decimal;counter-reset:none}
+.art ol.n li{counter-increment:none;display:list-item;padding:0;background:none;box-shadow:none;border-radius:0;color:inherit}
+.art ol.n li:before{content:none}
+.art li{margin-top:8px}
+.art li::marker{color:var(--accent);font-weight:650}
+.art figure{margin:24px 0 0}
+.art figure img{width:100%;height:auto;border-radius:18px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 60px -28px #000}
+.art figcaption{margin-top:10px;font-size:.92rem;color:var(--muted)}
+.crumb{font-size:.88rem;color:var(--muted);margin-bottom:18px}
+.crumb a{text-underline-offset:3px}
+.fnav{display:flex;flex-wrap:wrap;gap:6px 18px;width:100%;margin-bottom:6px}
 .cards{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 @media(min-width:640px){.cards{grid-template-columns:1fr 1fr}}
 @media(min-width:960px){.cards{grid-template-columns:repeat(4,1fr);gap:16px}}
@@ -308,172 +432,10 @@ const FEAT_ICON = [
   '<rect x="2.5" y="8" width="16" height="9" rx="2"/><path d="M21.5 11v3M6 11v3M9.5 11v3"/>',
 ];
 
-const FONT_PRELOAD = ['inter'].map((f) => `<link rel="preload" href="/ticker/a/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n');
+export const FONT_PRELOAD = ['inter'].map((f) => `<link rel="preload" href="/ticker/a/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n');
 
-/**
- * urls: { self, en, de } absolute Adressen dieser Seite (für canonical und hreflang),
- *       base: absolute Basis für Bilder, home: Verweis des Schriftzugs
- */
-export function tickerPage(cfg, { lang = 'en', urls = {} } = {}) {
-  const L = TICKER_T[lang] || TICKER_T.en;
-  const soc = cfg.social || {};
-  const brand = soc.name || '';
-  const name = cfg.ticker?.name || L.generic;
-  const nets = brand ? Object.keys(SOCIAL_LABEL).filter((n) => soc.links?.[n]) : [];
-  const base = (urls.base || '').replace(/\/+$/, '');
-  const abs = (p) => `${base}${p}`;
-  const title = cfg.ticker?.name ? `${name}: ${L.title}` : L.title;
-  const legal = [
-    cfg.legal?.imprintUrl && `<a href="${esc(cfg.legal.imprintUrl)}">${esc(L.imprint)}</a>`,
-    cfg.legal?.privacyUrl && `<a href="${esc(cfg.legal.privacyUrl)}">${esc(L.privacy)}</a>`,
-  ].filter(Boolean).join(' ');
-  const other = lang === 'de' ? 'en' : 'de';
-  const links = nets.length
-    ? `<div class="links">${nets.map((n) => `<a class="${n}" href="/go/${n}?src=ticker" target="_blank" rel="noopener nofollow" aria-label="${esc(L.follow + ' ' + SOCIAL_LABEL[n])}">${icon(n)}<span>${SOCIAL_LABEL[n]}</span></a>`).join('')}</div>`
-    : '';
-  const done = `<div class="done" aria-live="polite"><p>${esc(L.thanksText)}</p>${links}</div>`;
-  const ld = [
-    {
-      '@context': 'https://schema.org', '@type': 'Product', name, description: L.desc, category: L.generic,
-      image: [abs('/ticker/a/desk-1600.jpg'), abs('/ticker/a/device-1400.jpg')],
-      ...(brand ? { brand: { '@type': 'Brand', name: brand } } : {}),
-      ...(urls.self ? { url: urls.self } : {}),
-      // Google verlangt für den Produkt-Eintrag ein Angebot, eine Bewertung oder Rezensionen. Bewertungen gibt es
-      // keine, also der geplante Preis – ehrlich als "derzeit nicht erhältlich", solange der Ticker nicht verkauft wird.
-      offers: {
-        '@type': 'Offer',
-        price: L.priceValue.replace(/[^\d.,]/g, '').replace(',', '.'),
-        priceCurrency: 'EUR',
-        availability: 'https://schema.org/OutOfStock',
-        ...(urls.self ? { url: urls.self } : {}),
-      },
-    },
-    {
-      '@context': 'https://schema.org', '@type': 'FAQPage',
-      mainEntity: L.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
-    },
-  ];
-  const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
-  const data = json({ T: { live: L.live, noPrice: L.noPrice, noHits: L.noHits, searchDown: L.searchDown, counted: L.counted }, SAMPLE });
-
-  return `<!doctype html>
-<html lang="${esc(lang)}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0e13">
-<title>${esc(title)}</title>
-<meta name="description" content="${esc(L.desc)}">
-${urls.self ? `<link rel="canonical" href="${esc(urls.self)}">` : ''}
-${urls.en && urls.de ? `<link rel="alternate" hreflang="en" href="${esc(urls.en)}">\n<link rel="alternate" hreflang="de" href="${esc(urls.de)}">\n<link rel="alternate" hreflang="x-default" href="${esc(urls.en)}">` : ''}
-<meta property="og:type" content="website">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(L.lede)}">
-<meta property="og:image" content="${esc(abs('/ticker/a/og.jpg'))}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-${urls.self ? `<meta property="og:url" content="${esc(urls.self)}">` : ''}
-<meta name="twitter:card" content="summary_large_image">
-${cfg.ticker?.googleVerification ? `<meta name="google-site-verification" content="${esc(cfg.ticker.googleVerification)}">` : ''}
-<link rel="icon" href="/ticker/a/icon.svg" type="image/svg+xml">
-${FONT_PRELOAD}
-<style>${CSS}</style>
-<script type="application/ld+json">${json(ld)}</script>
-</head>
-<body>
-<header class="wrap top">
-  <a class="mark" href="${esc(urls.self || '#')}"><i></i>${esc(name)}</a>
-  ${urls[other] ? `<a class="lang" href="${esc(urls[other])}" hreflang="${other}" lang="${other}">${esc(L.other)}</a>` : ''}
-</header>
-<main id="m">
-<section class="wrap hero">
-  <div class="heroText">
-    <h1><span class="k">${esc(L.generic)}</span>${esc(L.h1a)}<br>${esc(L.h1b)}</h1>
-    <p class="sub">${esc(L.sub)}</p>
-  </div>
-  <div class="media">
-    <video id="loop" muted loop playsinline preload="metadata" poster="/ticker/a/hero.jpg" width="960" height="720" aria-label="${esc(L.videoLabel)}">
-      <source src="/ticker/a/hero.mp4" type="video/mp4">
-    </video>
-  </div>
-  <div class="buy">
-    <p class="price"><span>${esc(L.price)}</span> <b>${esc(L.priceValue)}</b></p>
-    <button class="want" type="button" data-want>${esc(L.want)}</button>
-    <p class="note">${esc(L.wantNote)}</p>
-    ${done}
-  </div>
-</section>
-
-<section class="wrap feats">
-  <ul class="cards">${L.feats.map(([t, d], n) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${FEAT_ICON[n] || ''}</svg><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('')}</ul>
-</section>
-
-<section class="wrap try">
-  <div class="tryCard">
-    <div>
-      <h2>${esc(L.tryH)}</h2>
-      <p>${esc(L.tryP)}</p>
-      <form class="tryForm" id="try" role="search" autocomplete="off">
-        <label class="sr" for="q">${esc(L.tryLabel)}</label>
-        <input id="q" type="search" inputmode="search" enterkeyhint="search" maxlength="40" placeholder="${esc(L.tryPh)}" aria-controls="hits">
-        <ul class="hits" id="hits"></ul>
-        <p class="msg" id="msg" aria-live="polite"></p>
-      </form>
-    </div>
-    <div class="stage">
-      <div class="dev" role="img" aria-label="${esc(L.photoAlt)}"><div class="epd full" id="epd">
-        <div class="sym" id="sym">NVDA</div>
-        <div class="val"><div class="p" id="p">151.20</div><div class="c" id="c">+1.26 %</div></div>
-      </div></div>
-      <p class="tag" id="tag" aria-live="polite"></p>
-    </div>
-  </div>
-</section>
-
-<section class="wrap specs">
-  <h2>${esc(L.specsH)}</h2>
-  <div class="specGrid">
-    <picture>
-      <source type="image/webp" srcset="/ticker/a/device-700.webp 700w, /ticker/a/device-1400.webp 1400w" sizes="(min-width:960px) 540px, 92vw">
-      <img src="/ticker/a/device-1400.jpg" srcset="/ticker/a/device-700.jpg 700w, /ticker/a/device-1400.jpg 1400w" sizes="(min-width:960px) 540px, 92vw" width="1400" height="611" loading="lazy" alt="${esc(L.photoAlt)}">
-    </picture>
-    <dl>${L.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-  </div>
-</section>
-
-<section class="wrap steps">
-  <h2>${esc(L.stepsH)}</h2>
-  <ol>${L.steps.map((t) => `<li><span>${esc(t)}</span></li>`).join('')}</ol>
-</section>
-
-<section class="wrap faq">
-  <h2>${esc(L.faqH)}</h2>
-  <div class="faqList">${L.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
-</section>
-
-<section class="wrap close">
-  <div class="closeCard">
-    <h2>${esc(L.closeH)}</h2>
-    <div class="buy">
-      <p class="price"><span>${esc(L.price)}</span> <b>${esc(L.priceValue)}</b></p>
-      <button class="want" type="button" data-want>${esc(L.want)}</button>
-      <p class="note">${esc(L.wantNote)}</p>
-      ${done}
-    </div>
-  </div>
-</section>
-</main>
-<div class="bar" id="bar" hidden>
-  <p class="price"><span>${esc(L.price)}</span> <b>${esc(L.priceValue)}</b></p>
-  <button class="want" type="button" data-want>${esc(L.want)}</button>
-</div>
-<footer><div class="wrap">
-  <span>${esc(name)}${brand ? ` ${esc(L.by)} ${esc(brand)}` : ''}</span>
-  <span>${esc(L.legal)}${legal ? ' ' + legal : ''}</span>
-</div></footer>
-<script nonce="${NONCE}">
-const { T, SAMPLE } = ${data};
-const $ = (id) => document.getElementById(id);
+/** Skript, das jede Seite braucht: Zählung der Aufrufe, „Will ich haben“, Leiste am Handy */
+export const BASE_JS = `const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Eigene Geräte zählen nicht mit: einmal mit ?own=1 aufrufen (merkt sich der Browser), ?own=0 hebt es wieder auf
@@ -497,7 +459,7 @@ if (counts) {
     sent = true;
     try {
       fetch('/ticker/view', { method: 'POST', keepalive: true, headers: { 'X-Ticker': '1', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ l: document.documentElement.lang, s: new URLSearchParams(location.search).get('src') || '', r: document.referrer || '' }) }).catch(() => {});
+        body: JSON.stringify({ l: document.documentElement.lang, p: location.pathname, s: new URLSearchParams(location.search).get('src') || '', r: document.referrer || '' }) }).catch(() => {});
     } catch { /* egal */ }
   };
   const act = (e) => {
@@ -522,8 +484,8 @@ document.addEventListener('click', (e) => {
 }, true);
 
 // "Will ich haben": nur zählen, im Browser merken
-const KEY = 'ticker-want-v1', m = $('m'), wants = [...document.querySelectorAll('[data-want]')];
-function counted() { m.classList.add('counted'); for (const b of wants) { b.disabled = true; b.textContent = T.counted; } $('bar').hidden = true; }
+const COUNTED = document.body.dataset.counted || '', KEY = 'ticker-want-v1', m = $('m'), wants = [...document.querySelectorAll('[data-want]')];
+function counted() { m.classList.add('counted'); for (const b of wants) { b.disabled = true; b.textContent = COUNTED; } $('bar').hidden = true; }
 let marked = false;
 try { marked = localStorage.getItem(KEY) === '1'; } catch { /* egal */ }
 if (marked) counted();
@@ -533,6 +495,251 @@ for (const b of wants) b.addEventListener('click', async () => {
   try { localStorage.setItem(KEY, '1'); } catch { /* egal */ }
 });
 
+// Handy: Leiste mit dem Knopf unten, solange keiner der Knöpfe im Bild ist
+const bar = $('bar'), seen = new Set();
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }
+    bar.hidden = seen.size > 0 || m.classList.contains('counted');
+  });
+  for (const b of wants) if (!bar.contains(b)) io.observe(b);
+}
+`;
+
+export const PAGE_IDS = ['home', 'how', 'desk', 'gift'];
+
+/** Navigation über alle Seiten; urls.pages = { home, how, desk, gift } in der Sprache der Seite */
+export function siteNav(L, urls, current) {
+  const pages = urls.pages || {};
+  const items = PAGE_IDS.filter((id) => pages[id]);
+  if (items.length < 2) return '';
+  return `<nav class="wrap nav" aria-label="${esc(L.navLabel)}">${items.map((id) => `<a href="${esc(pages[id])}"${id === current ? ' aria-current="page"' : ''}>${esc(L.nav[id])}</a>`).join('')}</nav>`;
+}
+
+export function siteHeader(L, name, urls, current, lang) {
+  const other = lang === 'de' ? 'en' : 'de';
+  return `<header class="wrap top">
+  <a class="mark" href="${esc(urls.pages?.home || urls.self || '#')}"><i></i>${esc(name)}</a>
+  ${urls[other] ? `<a class="lang" href="${esc(urls[other])}" hreflang="${other}" lang="${other}">${esc(L.other)}</a>` : ''}
+</header>
+${siteNav(L, urls, current)}`;
+}
+
+export function siteFooter(cfg, L, name, brand, urls) {
+  const legal = [
+    cfg.legal?.imprintUrl && `<a href="${esc(cfg.legal.imprintUrl)}">${esc(L.imprint)}</a>`,
+    cfg.legal?.privacyUrl && `<a href="${esc(cfg.legal.privacyUrl)}">${esc(L.privacy)}</a>`,
+  ].filter(Boolean).join(' ');
+  const pages = urls.pages || {};
+  const items = PAGE_IDS.filter((id) => pages[id]);
+  const fnav = items.length > 1 ? `<nav class="fnav" aria-label="${esc(L.navLabel)}">${items.map((id) => `<a href="${esc(pages[id])}">${esc(L.nav[id])}</a>`).join('')}</nav>` : '';
+  return `<footer><div class="wrap">
+  ${fnav}
+  <span>${esc(name)}${brand ? ` ${esc(L.by)} ${esc(brand)}` : ''}</span>
+  <span>${esc(L.legal)}${legal ? ' ' + legal : ''}</span>
+</div></footer>`;
+}
+
+/** Kaufblock (Preis, Knopf, Dank mit Social-Links) und die feste Leiste am Handy */
+export function buyParts(cfg, L) {
+  const soc = cfg.social || {};
+  const nets = soc.name ? Object.keys(SOCIAL_LABEL).filter((n) => soc.links?.[n]) : [];
+  const links = nets.length
+    ? `<div class="links">${nets.map((n) => `<a class="${n}" href="/go/${n}?src=ticker" target="_blank" rel="noopener nofollow" aria-label="${esc(L.follow + ' ' + SOCIAL_LABEL[n])}">${icon(n)}<span>${SOCIAL_LABEL[n]}</span></a>`).join('')}</div>`
+    : '';
+  const done = `<div class="done" aria-live="polite"><p>${esc(L.thanksText)}</p>${links}</div>`;
+  const buy = `<div class="buy">
+      <p class="price"><span>${esc(L.price)}</span> <b>${esc(L.priceValue)}</b></p>
+      <button class="want" type="button" data-want>${esc(L.want)}</button>
+      <p class="note">${esc(L.wantNote)}</p>
+      ${done}
+    </div>`;
+  const bar = `<div class="bar" id="bar" hidden>
+  <p class="price"><span>${esc(L.price)}</span> <b>${esc(L.priceValue)}</b></p>
+  <button class="want" type="button" data-want>${esc(L.want)}</button>
+</div>`;
+  return { buy, bar };
+}
+
+/** Kopfzeilen, die jede Seite braucht (Titel, Beschreibung, canonical, hreflang, Vorschau) */
+export function headMeta(cfg, { lang, title, desc, ogDesc, ogImage, ogType = 'website', urls }) {
+  return `<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0e13">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+${urls.self ? `<link rel="canonical" href="${esc(urls.self)}">` : ''}
+${urls.en && urls.de ? `<link rel="alternate" hreflang="en" href="${esc(urls.en)}">\n<link rel="alternate" hreflang="de" href="${esc(urls.de)}">\n<link rel="alternate" hreflang="x-default" href="${esc(urls.en)}">` : ''}
+<meta property="og:type" content="${esc(ogType)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(ogDesc || desc)}">
+<meta property="og:image" content="${esc(ogImage)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="${lang === 'de' ? 'de_DE' : 'en_US'}">
+${urls.self ? `<meta property="og:url" content="${esc(urls.self)}">` : ''}
+<meta name="twitter:card" content="summary_large_image">
+${cfg.ticker?.googleVerification ? `<meta name="google-site-verification" content="${esc(cfg.ticker.googleVerification)}">` : ''}
+<link rel="icon" href="/ticker/a/icon.svg" type="image/svg+xml">
+${FONT_PRELOAD}
+<style>${CSS}</style>`;
+}
+
+export const ldJson = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
+
+/**
+ * urls: { self, en, de } absolute Adressen dieser Seite (für canonical und hreflang),
+ *       base: absolute Basis für Bilder, pages: Adressen aller Seiten in dieser Sprache
+ */
+export function tickerPage(cfg, { lang = 'en', urls = {} } = {}) {
+  const L = TICKER_T[lang] || TICKER_T.en;
+  const soc = cfg.social || {};
+  const brand = soc.name || '';
+  const name = cfg.ticker?.name || L.generic;
+  const base = (urls.base || '').replace(/\/+$/, '');
+  const abs = (p) => `${base}${p}`;
+  const title = cfg.ticker?.name ? `${name}: ${L.title}` : L.title;
+  const { buy, bar } = buyParts(cfg, L);
+  const pages = urls.pages || {};
+  const more = (urls.more || []).filter((c) => c.href);
+  const ld = [
+    {
+      '@context': 'https://schema.org', '@type': 'Product', name, description: L.desc, category: L.generic,
+      image: [abs('/ticker/a/desk-1600.jpg'), abs('/ticker/a/device-1400.jpg')],
+      ...(brand ? { brand: { '@type': 'Brand', name: brand } } : {}),
+      ...(urls.self ? { url: urls.self } : {}),
+      // Google verlangt für den Produkt-Eintrag ein Angebot, eine Bewertung oder Rezensionen. Bewertungen gibt es
+      // keine, also der geplante Preis – ehrlich als "derzeit nicht erhältlich", solange der Ticker nicht verkauft wird.
+      offers: {
+        '@type': 'Offer',
+        price: L.priceValue.replace(/[^\d.,]/g, '').replace(',', '.'),
+        priceCurrency: 'EUR',
+        availability: 'https://schema.org/OutOfStock',
+        ...(urls.self ? { url: urls.self } : {}),
+      },
+    },
+    {
+      '@context': 'https://schema.org', '@type': 'FAQPage',
+      mainEntity: L.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    },
+  ];
+  const json = ldJson;
+  const data = json({ T: { live: L.live, noPrice: L.noPrice, noHits: L.noHits, searchDown: L.searchDown, counted: L.counted }, SAMPLE });
+
+  return `<!doctype html>
+<html lang="${esc(lang)}">
+<head>
+${headMeta(cfg, { lang, title, desc: L.desc, ogDesc: L.lede, ogImage: abs('/ticker/a/og.jpg'), urls })}
+<script type="application/ld+json">${json(ld)}</script>
+</head>
+<body data-counted="${esc(L.counted)}">
+${siteHeader(L, name, urls, 'home', lang)}
+<main id="m">
+<section class="wrap hero">
+  <div class="heroText">
+    <h1><span class="k">${esc(L.generic)}</span>${esc(L.h1a)}<br>${esc(L.h1b)}</h1>
+    <p class="sub">${esc(L.sub)}</p>
+  </div>
+  <div class="media">
+    <video id="loop" muted loop playsinline preload="metadata" poster="/ticker/a/hero.jpg" width="960" height="720" aria-label="${esc(L.videoLabel)}">
+      <source src="/ticker/a/hero.mp4" type="video/mp4">
+    </video>
+  </div>
+  ${buy}
+</section>
+
+<section class="wrap feats">
+  <ul class="cards">${L.feats.map(([t, d], n) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${FEAT_ICON[n] || ''}</svg><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('')}</ul>
+</section>
+
+<section class="wrap show">
+  <h2>${esc(L.showH)}</h2>
+  <p class="lead">${esc(L.showP)}</p>
+  <div class="showGrid">
+    <figure class="pair">
+      <img src="/ticker/a/device-700.jpg" width="700" height="305" loading="lazy" alt="${esc(L.photoAlt)}">
+      <img src="/ticker/a/device-after-700.jpg" width="700" height="305" loading="lazy" alt="${esc(L.showAlt2)}">
+      <figcaption>${esc(L.showNote)}</figcaption>
+    </figure>
+    <ul class="keys">${L.show.map(([t, d]) => `<li><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('')}</ul>
+  </div>
+</section>
+
+<section class="wrap try">
+  <div class="tryCard">
+    <div>
+      <h2>${esc(L.tryH)}</h2>
+      <p>${esc(L.tryP)}</p>
+      <form class="tryForm" id="try" role="search" autocomplete="off">
+        <label class="sr" for="q">${esc(L.tryLabel)}</label>
+        <input id="q" type="search" inputmode="search" enterkeyhint="search" maxlength="40" placeholder="${esc(L.tryPh)}" aria-controls="hits">
+        <ul class="hits" id="hits"></ul>
+        <p class="msg" id="msg" aria-live="polite"></p>
+      </form>
+    </div>
+    <div class="stage">
+      <div class="dev" role="img" aria-label="${esc(L.photoAlt)}"><div class="epd full" id="epd">
+        <div class="sym" id="sym">NVDA</div>
+        <div class="val"><div class="p" id="p">151.20</div><div class="c" id="c">+1.26 %</div></div>
+      </div></div>
+      <p class="tag" id="tag" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap who">
+  <h2>${esc(L.whoH)}</h2>
+  <ul class="trio">${L.who.map(([t, d]) => `<li><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('')}</ul>
+</section>
+
+<section class="wrap cmp">
+  <h2>${esc(L.cmpH)}</h2>
+  <p class="lead">${esc(L.cmpP)}</p>
+  <div class="cmpT">
+    <div class="hd" aria-hidden="true"><span>${esc(L.cmpCols[0])}</span><span>${esc(L.cmpCols[1])}</span></div>
+    ${L.cmp.map(([r, a, b]) => `<div><span class="r">${esc(r)}</span><span class="a"><span class="sr">${esc(L.cmpCols[0])}: </span>${esc(a)}</span><span class="b"><span class="sr">${esc(L.cmpCols[1])}: </span>${esc(b)}</span></div>`).join('\n    ')}
+  </div>
+  <p class="cmpNote">${esc(L.cmpNote)}</p>
+</section>
+
+<section class="wrap specs">
+  <h2>${esc(L.specsH)}</h2>
+  <div class="specGrid">
+    <picture>
+      <source type="image/webp" srcset="/ticker/a/device-700.webp 700w, /ticker/a/device-1400.webp 1400w" sizes="(min-width:960px) 540px, 92vw">
+      <img src="/ticker/a/device-1400.jpg" srcset="/ticker/a/device-700.jpg 700w, /ticker/a/device-1400.jpg 1400w" sizes="(min-width:960px) 540px, 92vw" width="1400" height="611" loading="lazy" alt="${esc(L.photoAlt)}">
+    </picture>
+    <dl>${L.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+  </div>
+</section>
+
+<section class="wrap steps">
+  <h2>${esc(L.stepsH)}</h2>
+  <ol>${L.steps.map((t) => `<li><span>${esc(t)}</span></li>`).join('')}</ol>
+</section>
+
+<section class="wrap faq">
+  <h2>${esc(L.faqH)}</h2>
+  <div class="faqList">${L.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+</section>
+
+${more.length ? `<section class="wrap more">
+  <h2>${esc(L.moreH)}</h2>
+  <ul class="moreGrid">${more.map((c) => `<li><a href="${esc(c.href)}"><h3>${esc(c.title)}</h3><p>${esc(c.desc)}</p></a></li>`).join('')}</ul>
+</section>
+
+` : ''}<section class="wrap close">
+  <div class="closeCard">
+    <h2>${esc(L.closeH)}</h2>
+    ${buy}
+  </div>
+</section>
+</main>
+${bar}
+${siteFooter(cfg, L, name, brand, urls)}
+<script nonce="${NONCE}">
+const { T, SAMPLE } = ${data};
+${BASE_JS}
 // Display: schaltet wie das echte Gerät um (nur der Kurs, bei neuem Kürzel auch das Feld links)
 const epd = $('epd'), fmt = (n, d) => Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 let shown = { s: 'NVDA', p: '151.20', c: '+1.26 %' };
@@ -600,16 +807,6 @@ async function search() {
 }
 q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 260); });
 $('try').addEventListener('submit', (e) => { e.preventDefault(); const first = hits.querySelector('button'); if (first) first.click(); else search(); });
-
-// Handy: Leiste mit dem Knopf unten, solange keiner der Knöpfe im Bild ist
-const bar = $('bar'), seen = new Set();
-if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver((es) => {
-    for (const e of es) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }
-    bar.hidden = seen.size > 0 || m.classList.contains('counted');
-  });
-  for (const b of wants) if (!bar.contains(b)) io.observe(b);
-}
 
 // Video läuft nur, solange es zu sehen ist
 const v = $('loop');
