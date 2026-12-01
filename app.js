@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { breakdownStats, bumpCounter, deviceStats, installsPerDay, findDeviceByCode, findDeviceByToken, getWatchlist, modelStats, noteDeviceInfo, readCounters, registerDevice, saveSubscription, saveWatchlist, updateDaily } from './db.js';
+import { breakdownStats, bumpCounter, deviceStats, installsPerDay, findDeviceByCode, findDeviceByToken, getWatchlist, modelStats, noteDeviceInfo, readCounters, registerDevice, resetTickerPageCounters, saveSubscription, saveWatchlist, updateDaily } from './db.js';
 import { modelName } from './models.js';
 import { statsPage } from './stats-page.js';
 import { activatePage, alreadyActivePage, errorPage, freePage, successPage, watchlistCodePage, watchlistPage } from './pages.js';
@@ -374,6 +374,7 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
       fromSocial: t.from_social || 0, // Aufrufe über TikTok, Instagram, YouTube
       german: t.lang_de || 0, // Aufrufe der deutschen Fassung
       tries: t.try || 0, // eigene Aktie auf dem Display ausprobiert
+      site: cfg.ticker?.url || '', // Adresse der Produktseite (für "dieses Gerät nicht mitzählen" im Dashboard)
     };
     return {
       at: new Date().toISOString(),
@@ -628,6 +629,11 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
         case 'GET /health':
           // Datenbank höchstens alle 5 s prüfen, egal wie oft von außen gefragt wird
           if (Date.now() - healthAt > 5000) { await pool.query('SELECT 1'); healthAt = Date.now(); }
+          return json(res, 200, { ok: true });
+        case 'POST /api/stats/ticker-reset':
+          // Zähler der Ticker-Seite auf 0 (nur mit Dashboard-Schlüssel). "Will ich haben" bleibt, außer mit wants=1.
+          if (!keyOk(url)) return json(res, 404, { error: 'nicht gefunden' });
+          await resetTickerPageCounters(pool, { wants: url.searchParams.get('wants') === '1' });
           return json(res, 200, { ok: true });
         case 'GET /api/stats/net':
           // Diagnose (nur mit Dashboard-Schlüssel): welche Adresse sieht der Server für diesen Aufruf?

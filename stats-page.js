@@ -52,6 +52,8 @@ h2 { margin: 0 0 12px; font-size: 13px; font-weight: 600; text-transform: upperc
 .bar .fill { height: 100%; background: var(--accent); border-radius: 3px; }
 .bar .n { font: 13px var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
 .note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+.note a, .lnk { color: inherit; text-decoration: underline; cursor: pointer; }
+.lnk { background: none; border: 0; padding: 0; font: inherit; }
 .empty { color: var(--muted); font-size: 14px; }
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 12px; margin-bottom: 12px; }
 .head h2 { margin: 0; }
@@ -88,6 +90,7 @@ dt { color: var(--muted); } dd { margin: 0; font-family: var(--mono); text-align
   </header>
 
   <div class="kpis" id="kpis"></div>
+  <p class="note" id="ttools" hidden>Ticker-Seite: <a id="town" target="_blank" rel="noopener">dieses Gerät nicht mitzählen</a> · <button type="button" class="lnk" id="treset">Zähler auf 0 setzen</button></p>
 
   <section>
     <div class="head">
@@ -289,6 +292,11 @@ async function load() {
     if (!r.ok) throw new Error(r.status === 404 ? 'Schlüssel ungültig' : 'HTTP ' + r.status);
     const s = await r.json();
     const d = s.devices;
+    if (s.ticker) {
+      document.getElementById('ttools').hidden = false;
+      const own = document.getElementById('town');
+      if (s.ticker.site) own.href = s.ticker.site + '/?own=1'; else own.hidden = true;
+    }
     document.getElementById('kpis').innerHTML = [
       ['Gerade aktiv', d.active_1h, 'in der letzten Stunde'],
       ['Aktiv 24 h', d.active_1d, 'echte Uhren'],
@@ -334,6 +342,12 @@ async function load() {
 }
 let last = null;
 load();
+// Zähler der Ticker-Seite auf 0 setzen (eigene Aufrufe, Tests). "Will ich haben" bleibt stehen.
+document.getElementById('treset').addEventListener('click', async () => {
+  if (!confirm('Aufrufe, Herkunft, Social-Klicks und „ausprobiert“ der Ticker-Seite auf 0 setzen? „Will ich haben“ bleibt.')) return;
+  try { await fetch('/api/stats/ticker-reset?k=' + encodeURIComponent(key), { method: 'POST' }); } catch (e) { /* Anzeige unten zeigt den Stand */ }
+  load();
+});
 setInterval(load, 60000);
 window.addEventListener('resize', () => { if (last) chart(last); renderInstalls(); });
 </script>

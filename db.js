@@ -146,6 +146,16 @@ export async function setTickerPageCountersOnce(pool, tag, values = {}) {
   }
 }
 
+/** Zähler der Ticker-Produktseite sofort auf 0: Aufrufe, Herkunft, Sprache, Social-Klicks, "ausprobiert"; "Will ich haben" nur auf Wunsch */
+export async function resetTickerPageCounters(pool, { wants = false } = {}) {
+  await pool.query(
+    `DELETE FROM app_state
+      WHERE key LIKE 'ticker\\_view%' OR key LIKE 'ticker\\_from\\_%' OR key LIKE 'ticker\\_lang\\_%'
+         OR key LIKE 'ticker\\_click\\_%' OR key = 'ticker_try' OR (key = 'ticker_want' AND $1::boolean)`,
+    [wants],
+  );
+}
+
 // Ohne 0/O/1/I, damit der Code auf der Uhr eindeutig lesbar ist
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
