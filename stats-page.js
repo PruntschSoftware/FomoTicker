@@ -90,7 +90,7 @@ dt { color: var(--muted); } dd { margin: 0; font-family: var(--mono); text-align
   </header>
 
   <div class="kpis" id="kpis"></div>
-  <p class="note" id="ttools" hidden>Ticker-Seite: <a id="town" target="_blank" rel="noopener">dieses Gerät nicht mitzählen</a> · <button type="button" class="lnk" id="treset">Zähler auf 0 setzen</button></p>
+  <p class="note" id="ttools" hidden>Ticker-Seite: <a id="town" target="_blank" rel="noopener">dieses Gerät nicht mitzählen</a> · <button type="button" class="lnk" id="treset">Zähler auf 0 setzen</button> · <a id="twait" rel="noopener">Warteliste (CSV)</a></p>
 
   <section>
     <div class="head">
@@ -296,6 +296,7 @@ async function load() {
       document.getElementById('ttools').hidden = false;
       const own = document.getElementById('town');
       if (s.ticker.site) own.href = s.ticker.site + '/?own=1'; else own.hidden = true;
+      document.getElementById('twait').href = '/api/stats/waitlist.csv?k=' + encodeURIComponent(key);
     }
     document.getElementById('kpis').innerHTML = [
       ['Gerade aktiv', d.active_1h, 'in der letzten Stunde'],
@@ -309,6 +310,7 @@ async function load() {
         ['Social-Klicks', c, (s.social.cards ? Math.round((c / s.social.cards) * 100) + ' % Klickrate · ' : '') + 'TikTok ' + (s.social.tiktok || 0) + ' · Insta ' + (s.social.instagram || 0) + ' · YT ' + (s.social.youtube || 0)]]; })() : []),
       ...(s.ticker ? (() => { const t = s.ticker, c = t.clicks.tiktok + t.clicks.instagram + t.clicks.youtube; return [
         ['Ticker-Seite: Aufrufe', t.views, 'Suche ' + (t.fromSearch || 0) + ' · Social ' + (t.fromSocial || 0) + ' · Watchlist ' + ((t.fromPopup || 0) + (t.fromBar || 0)) + ' · direkt ' + Math.max(0, t.views - (t.fromSearch || 0) - (t.fromSocial || 0) - (t.fromPopup || 0) - (t.fromBar || 0))],
+        ['Ticker: E-Mail-Warteliste', t.waitlist || 0, 'Adressen für die Startankündigung · CSV unten'],
         ['Ticker: Unterseiten', (t.pages ? t.pages.how + t.pages.desk + t.pages.gift : 0), t.pages ? 'So funktioniert er ' + t.pages.how + ' · Ratgeber ' + t.pages.desk + ' · Geschenk ' + t.pages.gift + ' · Startseite ' + t.pages.home : ''],
         ['Ticker: Aktie ausprobiert', t.tries || 0, (t.views ? Math.round(((t.tries || 0) / t.views) * 100) + ' % der Aufrufe' : 'noch keine Aufrufe') + ' · deutsche Seite ' + (t.german || 0)],
         ['Ticker: will ich haben', t.wants, 'Ziel 50 · ' + (t.views ? Math.round((t.wants / t.views) * 100) + ' % von ' + t.views + ' Aufrufen' : 'noch keine Aufrufe') + ' · Social-Klicks ' + c]]; })() : []),

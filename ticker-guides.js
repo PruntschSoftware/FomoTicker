@@ -1,7 +1,7 @@
 // Unterseiten der Produktseite: „So funktioniert er“, Ratgeber für den Schreibtisch, Geschenkidee.
 // Texte je Sprache; {name} wird durch den Produktnamen aus der Umgebung ersetzt (steht nicht im Repo).
 import { NONCE } from './security.js';
-import { TICKER_T, BASE_JS, esc, siteHeader, siteFooter, buyParts, headMeta, ldJson } from './ticker-page.js';
+import { TICKER_T, BASE_JS, esc, siteHeader, siteFooter, buyParts, headMeta, ldJson, bodyData } from './ticker-page.js';
 
 export const GUIDE_DATE = '2026-12-01';
 
@@ -41,7 +41,7 @@ export const GUIDES = {
         ['h2', 'What it leaves out'],
         ['p', 'The ticker is a display, not a trading tool. It has no connection to a broker, sends no notifications and shows no news. For research and orders the app remains the right place. The ticker covers the quick look in between, without pulling you into the app.'],
         ['h2', 'Availability'],
-        ['p', 'The ticker is not on sale yet. The planned price is €44.99. If enough people click “I want one”, the first small batch gets built. The click is only counted: no sign-up, no email.'],
+        ['p', 'The ticker is not on sale yet. The planned price is €44.99. If enough people click “I want one”, the first small batch gets built. The click is counted on its own, no sign-up needed. Afterwards you can leave your email to hear about the launch.'],
       ],
     },
     de: {
@@ -69,7 +69,7 @@ export const GUIDES = {
         ['h2', 'Was er weglässt'],
         ['p', 'Der Ticker ist eine Anzeige, kein Handelswerkzeug. Er ist mit keinem Broker verbunden, schickt keine Benachrichtigungen und zeigt keine Nachrichten. Für Recherche und Orders bleibt die App der richtige Ort. Der Ticker ist für den kurzen Blick zwischendurch, ohne dass du in der App landest.'],
         ['h2', 'Verfügbarkeit'],
-        ['p', 'Der Ticker ist noch nicht im Verkauf. Der geplante Preis ist 44,99 €. Wenn genug Leute auf „Will ich haben“ klicken, wird die erste kleine Charge gebaut. Der Klick wird nur gezählt: keine Anmeldung, keine E-Mail.'],
+        ['p', 'Der Ticker ist noch nicht im Verkauf. Der geplante Preis ist 44,99 €. Wenn genug Leute auf „Will ich haben“ klicken, wird die erste kleine Charge gebaut. Der Klick wird für sich gezählt, ohne Anmeldung. Danach kannst du deine E-Mail-Adresse hinterlassen, um vom Start zu erfahren.'],
       ],
     },
   },
@@ -259,7 +259,7 @@ export function guidePage(cfg, { id, lang = 'en', urls = {} } = {}) {
 ${headMeta(cfg, { lang, title, desc: g.desc, ogImage: abs(`/ticker/a/${G.image}`), ogType: 'article', urls })}
 <script type="application/ld+json">${ldJson(ld)}</script>
 </head>
-<body data-counted="${esc(L.counted)}">
+<body ${bodyData(L)}>
 ${siteHeader(L, name, urls, id, lang)}
 <main id="m">
 <article class="wrap art">

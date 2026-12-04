@@ -36,8 +36,16 @@ export const TICKER_T = {
     priceValue: '€44.99',
     want: 'I want one',
     counted: 'Counted. Thank you.',
-    wantNote: 'No sign-up, no email. The click is only counted.',
-    thanksText: 'If enough people want one, the first batch gets built. The launch is announced here:',
+    wantNote: 'No sign-up needed. The click is counted on its own.',
+    thanksText: 'If enough people want one, the first batch gets built. Want to hear when it launches?',
+    joinLabel: 'Email address',
+    joinPh: 'you@example.com',
+    joinBtn: 'Notify me',
+    joinNote: 'Optional. Only for the launch announcement. No newsletter, never passed on.',
+    joinBad: 'That does not look like an email address.',
+    joinDown: 'That did not work. Try again in a moment.',
+    joinOk: 'Done. You will hear from us when it launches.',
+    orFollow: 'Or follow along:',
     follow: 'Follow on',
     realH: 'This is the device.',
     realP: 'Filmed on a desk. The screen is e-paper: it reflects light like a printed page, and it only changes when the price does.',
@@ -99,7 +107,7 @@ export const TICKER_T = {
       ['How often do prices update?', 'Every minute.'],
       ['Can I trade with it?', 'No. The ticker only displays prices. It has no connection to a broker and cannot place orders.'],
       ['Can I change my list later?', 'Yes. You open your list in the browser and add or remove stocks whenever you like.'],
-      ['Do I have to sign up for “I want one”?', 'No. There is no sign-up and no email field. The click is only counted.'],
+      ['Do I have to sign up for “I want one”?', 'No. The click is counted on its own. Afterwards you can leave your email to hear about the launch, but that is optional.'],
     ],
     closeH: 'Want one on your desk?',
     photoAlt: 'E-paper stock ticker in a matte black case showing NVDA at 151.20, plus 1.26 percent',
@@ -136,8 +144,16 @@ export const TICKER_T = {
     priceValue: '44,99 €',
     want: 'Will ich haben',
     counted: 'Gezählt. Danke.',
-    wantNote: 'Keine Anmeldung, keine E-Mail. Der Klick wird nur gezählt.',
-    thanksText: 'Wenn genug Leute einen wollen, wird die erste Charge gebaut. Den Start gibt es hier:',
+    wantNote: 'Keine Anmeldung nötig. Der Klick wird für sich gezählt.',
+    thanksText: 'Wenn genug Leute einen wollen, wird die erste Charge gebaut. Willst du Bescheid bekommen, wenn er startet?',
+    joinLabel: 'E-Mail-Adresse',
+    joinPh: 'du@beispiel.at',
+    joinBtn: 'Bescheid geben',
+    joinNote: 'Freiwillig. Nur für die Ankündigung zum Start. Kein Newsletter, keine Weitergabe.',
+    joinBad: 'Das sieht nicht nach einer E-Mail-Adresse aus.',
+    joinDown: 'Das hat nicht geklappt. Versuch es gleich noch einmal.',
+    joinOk: 'Erledigt. Du hörst von uns, wenn er startet.',
+    orFollow: 'Oder verfolge es hier:',
     follow: 'Folgen auf',
     realH: 'Das ist das Gerät.',
     realP: 'Gefilmt auf einem Schreibtisch. Das Display ist E-Paper: Es reflektiert Licht wie eine gedruckte Seite und ändert sich nur, wenn sich der Kurs ändert.',
@@ -199,7 +215,7 @@ export const TICKER_T = {
       ['Wie oft werden die Kurse aktualisiert?', 'Jede Minute.'],
       ['Kann ich damit handeln?', 'Nein. Der Ticker zeigt nur Kurse an. Er ist mit keinem Broker verbunden und kann keine Orders aufgeben.'],
       ['Kann ich meine Liste später ändern?', 'Ja. Du öffnest deine Liste im Browser und fügst Werte hinzu oder entfernst sie, wann du willst.'],
-      ['Muss ich mich für „Will ich haben“ anmelden?', 'Nein. Es gibt keine Anmeldung und kein E-Mail-Feld. Der Klick wird nur gezählt.'],
+      ['Muss ich mich für „Will ich haben“ anmelden?', 'Nein. Der Klick wird für sich gezählt. Danach kannst du deine E-Mail-Adresse hinterlassen, um vom Start zu erfahren, aber das ist freiwillig.'],
     ],
     closeH: 'Willst du einen auf deinem Schreibtisch?',
     photoAlt: 'E-Paper-Aktienticker im mattschwarzen Gehäuse, zeigt NVDA bei 151,20 und plus 1,26 Prozent',
@@ -284,6 +300,20 @@ h2{font-size:clamp(1.85rem,6.6vw,2.7rem);line-height:1.08;letter-spacing:-.035em
 .counted .done{display:block}
 .done p{font-size:.95rem;color:var(--soft)}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.join{margin-top:12px}
+.jrow{display:flex;gap:8px}
+.buy{min-width:0}
+.join input{flex:1 1 0;width:0;min-width:0;padding:12px 13px;border:0;border-radius:11px;background:#0c1118;color:var(--text);font:400 1rem/1.2 var(--font);box-shadow:inset 0 0 0 1.5px var(--line)}
+.join input:focus{outline:0;box-shadow:inset 0 0 0 1.5px var(--accent),0 0 0 4px rgba(46,229,157,.14)}
+.join input::placeholder{color:#64708a}
+.join button{flex:none;padding:12px 16px;border:0;border-radius:11px;background:var(--accent);color:var(--ink);font:700 .95rem/1.2 var(--font);cursor:pointer}
+.join button:disabled{opacity:.6;cursor:default}
+.join .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.jnote{margin-top:8px;font-size:.8rem;color:var(--muted)}
+.jmsg{min-height:1.2em;margin-top:6px;font-size:.88rem;color:var(--soft)}
+.joined .join .jrow,.joined .join .jnote{display:none}
+.joined .jmsg{color:var(--accent)}
+.orf{margin-top:14px;font-size:.88rem;color:var(--muted)}
 .links a{flex:1 1 30%;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 8px;border-radius:11px;color:#fff;text-decoration:none;font-weight:650;font-size:.9rem}
 .links svg{width:17px;height:17px;fill:currentColor}
 .links a.tiktok{background:#000;box-shadow:inset 0 0 0 1px #2a2a2a,-2px 0 0 -1px #25f4ee,2px 0 0 -1px #fe2c55}
@@ -495,6 +525,26 @@ for (const b of wants) b.addEventListener('click', async () => {
   try { localStorage.setItem(KEY, '1'); } catch { /* egal */ }
 });
 
+// E-Mail für die Startankündigung (freiwillig, nach "Will ich haben")
+const JKEY = 'ticker-join-v1', D = document.body.dataset;
+function joined() { m.classList.add('joined'); for (const x of document.querySelectorAll('.join .jmsg')) x.textContent = D.jok || ''; }
+try { if (localStorage.getItem(JKEY) === '1') joined(); } catch { /* egal */ }
+for (const f of document.querySelectorAll('form.join')) f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const inp = f.querySelector('input[name=email]'), btn = f.querySelector('button'), msg = f.querySelector('.jmsg');
+  const email = inp.value.trim();
+  if (!/^[^\\s@<>"']{1,64}@[^\\s@<>"']+\\.[A-Za-z]{2,}$/.test(email) || email.length > 254) { msg.textContent = D.jbad || ''; inp.focus(); return; }
+  btn.disabled = true; msg.textContent = '';
+  try {
+    const r = await fetch('/ticker/join', { method: 'POST', headers: { 'X-Ticker': '1', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ e: email, l: document.documentElement.lang, p: location.pathname, h: f.querySelector('.hp').value }) });
+    if (r.status === 400) { msg.textContent = D.jbad || ''; btn.disabled = false; return; }
+    if (!r.ok) throw new Error(String(r.status));
+    try { localStorage.setItem(JKEY, '1'); } catch { /* egal */ }
+    joined();
+  } catch { msg.textContent = D.jdown || ''; btn.disabled = false; }
+});
+
 // Handy: Leiste mit dem Knopf unten, solange keiner der Knöpfe im Bild ist
 const bar = $('bar'), seen = new Set();
 if ('IntersectionObserver' in window) {
@@ -547,7 +597,13 @@ export function buyParts(cfg, L) {
   const links = nets.length
     ? `<div class="links">${nets.map((n) => `<a class="${n}" href="/go/${n}?src=ticker" target="_blank" rel="noopener nofollow" aria-label="${esc(L.follow + ' ' + SOCIAL_LABEL[n])}">${icon(n)}<span>${SOCIAL_LABEL[n]}</span></a>`).join('')}</div>`
     : '';
-  const done = `<div class="done" aria-live="polite"><p>${esc(L.thanksText)}</p>${links}</div>`;
+  const join = `<form class="join" novalidate>
+        <div class="jrow"><input type="email" name="email" inputmode="email" autocomplete="email" maxlength="254" required placeholder="${esc(L.joinPh)}" aria-label="${esc(L.joinLabel)}"><button type="submit">${esc(L.joinBtn)}</button></div>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="jnote">${esc(L.joinNote)}</p>
+        <p class="jmsg" aria-live="polite"></p>
+      </form>`;
+  const done = `<div class="done"><p>${esc(L.thanksText)}</p>${join}${links ? `<p class="orf">${esc(L.orFollow)}</p>${links}` : ''}</div>`;
   const buy = `<div class="buy">
       <p class="price"><span>${esc(L.price)}</span> <b>${esc(L.priceValue)}</b></p>
       <button class="want" type="button" data-want>${esc(L.want)}</button>
@@ -584,6 +640,9 @@ ${cfg.ticker?.googleVerification ? `<meta name="google-site-verification" conten
 ${FONT_PRELOAD}
 <style>${CSS}</style>`;
 }
+
+/** Texte, die das gemeinsame Seitenskript braucht (als data-Attribute, kein Inline-Skript nötig) */
+export const bodyData = (L) => `data-counted="${esc(L.counted)}" data-jbad="${esc(L.joinBad)}" data-jdown="${esc(L.joinDown)}" data-jok="${esc(L.joinOk)}"`;
 
 export const ldJson = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
 
@@ -632,7 +691,7 @@ export function tickerPage(cfg, { lang = 'en', urls = {} } = {}) {
 ${headMeta(cfg, { lang, title, desc: L.desc, ogDesc: L.lede, ogImage: abs('/ticker/a/og.jpg'), urls })}
 <script type="application/ld+json">${json(ld)}</script>
 </head>
-<body data-counted="${esc(L.counted)}">
+<body ${bodyData(L)}>
 ${siteHeader(L, name, urls, 'home', lang)}
 <main id="m">
 <section class="wrap hero">

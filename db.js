@@ -52,6 +52,15 @@ export async function migrate(pool) {
       PRIMARY KEY (kind, key)
     )
   `);
+  // Warteliste der Produktseite: nur die E-Mail-Adresse (für die Startankündigung), Sprache und Datum
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS ticker_waitlist (
+      email      TEXT PRIMARY KEY,
+      lang       TEXT,
+      page       TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+  `);
   await pool.query(`
     CREATE TABLE IF NOT EXISTS app_state (
       key   TEXT PRIMARY KEY,
@@ -389,6 +398,24 @@ export async function installsPerDay(pool) {
 }
 
 /** Einfache Zähler in app_state (z. B. Klicks auf die Social-Links der Watchlist-Seite) */
+/** Adresse in die Warteliste; doppelte Adressen werden still ignoriert */
+export async function joinWaitlist(pool, { email, lang, page }) {
+  await pool.query(
+    `INSERT INTO ticker_waitlist (email, lang, page) VALUES ($1, $2, $3) ON CONFLICT (email) DO NOTHING`,
+    [email, lang, page],
+  );
+}
+
+export async function waitlistCount(pool) {
+  const { rows } = await pool.query(`SELECT count(*)::int AS n FROM ticker_waitlist`);
+  return rows[0]?.n || 0;
+}
+
+export async function waitlistRows(pool) {
+  const { rows } = await pool.query(`SELECT email, lang, page, created_at FROM ticker_waitlist ORDER BY created_at`);
+  return rows;
+}
+
 export async function bumpCounter(pool, key) {
   await pool.query(
     `INSERT INTO app_state (key, value) VALUES ($1, '1')

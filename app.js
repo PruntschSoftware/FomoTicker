@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { breakdownStats, bumpCounter, deviceStats, installsPerDay, findDeviceByCode, findDeviceByToken, getWatchlist, modelStats, noteDeviceInfo, readCounters, registerDevice, resetTickerPageCounters, saveSubscription, saveWatchlist, updateDaily } from './db.js';
+import { breakdownStats, bumpCounter, deviceStats, installsPerDay, findDeviceByCode, findDeviceByToken, getWatchlist, modelStats, noteDeviceInfo, readCounters, registerDevice, resetTickerPageCounters, joinWaitlist, waitlistCount, waitlistRows, saveSubscription, saveWatchlist, updateDaily } from './db.js';
 import { modelName } from './models.js';
 import { statsPage } from './stats-page.js';
 import { activatePage, alreadyActivePage, errorPage, freePage, successPage, watchlistCodePage, watchlistPage } from './pages.js';
@@ -204,6 +204,7 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
   const priceLimit = createLimiter(120, 60 * 1000);
   const logoLimit = createLimiter(600, 60 * 1000);
   const wantLimit = createLimiter(1, 24 * 60 * 60 * 1000); // "Will ich haben": 1 Klick pro IP und Tag (nur im Speicher)
+  const joinLimit = createLimiter(5, 60 * 60 * 1000); // Warteliste: höchstens 5 Einträge je IP und Stunde
   const viewLimit = createLimiter(1, 10 * 60 * 1000); // Seitenaufruf Ticker: pro IP höchstens einer in 10 Minuten (nur im Speicher)
   const apiLimit = createLimiter(600, 60 * 1000);          // Uhr-Schnittstelle /v1: weit über jedem echten Takt, bremst nur Fluten
   const countLimit = createLimiter(10, 60 * 60 * 1000);    // Zähler (Popup, Karte, Klicks): je IP und Zähler höchstens 10 pro Stunde
@@ -374,6 +375,7 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
       fromSocial: t.from_social || 0, // Aufrufe über TikTok, Instagram, YouTube
       german: t.lang_de || 0, // Aufrufe der deutschen Fassung
       tries: t.try || 0, // eigene Aktie auf dem Display ausprobiert
+      waitlist: await waitlistCount(pool).catch(() => 0), // E-Mail-Adressen auf der Warteliste
       pages: { home: t.view_p_home || 0, how: t.view_p_how || 0, desk: t.view_p_desk || 0, gift: t.view_p_gift || 0 }, // Aufrufe je Seite (inkl. Wechsel zwischen den Seiten)
       site: cfg.ticker?.url || '', // Adresse der Produktseite (für "dieses Gerät nicht mitzählen" im Dashboard)
     };
@@ -685,6 +687,28 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
             }
           }
           return send(res, 204, '', 'text/plain');
+        }
+        case 'POST /ticker/join': {
+          // Warteliste: nur die E-Mail-Adresse (freiwillig, für die Startankündigung). Falle "h" gegen Bots.
+          if (req.headers['x-ticker'] !== '1') return send(res, 204, '', 'text/plain');
+          let b = {};
+          try { b = JSON.parse((await readBody(req)).toString('utf8') || '{}') || {}; } catch { b = {}; }
+          if (b.h) return send(res, 204, '', 'text/plain');
+          const email = String(b.e || '').trim().toLowerCase();
+          if (email.length > 254 || !/^[^\s@<>"']{1,64}@[^\s@<>"']+\.[a-z]{2,}$/.test(email)) return json(res, 400, { error: 'ungültig' });
+          if (!joinLimit(clientIp(req))) return json(res, 429, { error: 'zu viele Anfragen' });
+          const page = tickerSite.pageId(String(b.p || '/').slice(0, 80)) || 'home';
+          await joinWaitlist(pool, { email, lang: b.l === 'de' ? 'de' : 'en', page });
+          return send(res, 204, '', 'text/plain');
+        }
+        case 'GET /api/stats/waitlist.csv': {
+          // Warteliste als CSV (nur mit Dashboard-Schlüssel)
+          if (!keyOk(url)) return json(res, 404, { error: 'nicht gefunden' });
+          const rows = await waitlistRows(pool);
+          // Felder in Anführungszeichen; führendes = + - @ entschärfen (sonst rechnet die Tabelle damit)
+          const q = (v) => `"${String(v ?? '').replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`;
+          const csv = ['email,lang,page,created_at', ...rows.map((r) => [r.email, r.lang, r.page, new Date(r.created_at).toISOString()].map(q).join(','))].join('\n') + '\n';
+          return send(res, 200, csv, 'text/csv; charset=utf-8', { 'Cache-Control': 'no-store', 'Content-Disposition': 'attachment; filename="warteliste.csv"' });
         }
         case 'POST /ticker/try':
           // Jemand hat auf der Produktseite eine eigene Aktie aufs Display gelegt (einmal pro Seitenaufruf)
