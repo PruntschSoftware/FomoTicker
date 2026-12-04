@@ -37,13 +37,13 @@ export const TICKER_T = {
     want: 'I want one',
     counted: 'Counted. Thank you.',
     wantNote: 'No sign-up needed. The click is counted on its own.',
-    thanksText: 'If enough people want one, the first batch gets built. Want to hear when it launches?',
+    thanksText: 'Notify me when it’s in stock',
     joinLabel: 'Email address',
     joinPh: 'you@example.com',
     joinBtn: 'Notify me',
     joinBad: 'That does not look like an email address.',
     joinDown: 'That did not work. Try again in a moment.',
-    joinOk: 'Done. You will hear from us when it launches.',
+    joinOk: 'Thanks! We’ll email you as soon as it’s in stock.',
     orFollow: 'Or follow along:',
     follow: 'Follow on',
     realH: 'This is the device.',
@@ -144,13 +144,13 @@ export const TICKER_T = {
     want: 'Will ich haben',
     counted: 'Gezählt. Danke.',
     wantNote: 'Keine Anmeldung nötig. Der Klick wird für sich gezählt.',
-    thanksText: 'Wenn genug Leute einen wollen, wird die erste Charge gebaut. Willst du Bescheid bekommen, wenn er startet?',
+    thanksText: 'Benachrichtige mich, wenn er verfügbar ist',
     joinLabel: 'E-Mail-Adresse',
     joinPh: 'du@beispiel.at',
-    joinBtn: 'Bescheid geben',
+    joinBtn: 'Benachrichtigen',
     joinBad: 'Das sieht nicht nach einer E-Mail-Adresse aus.',
     joinDown: 'Das hat nicht geklappt. Versuch es gleich noch einmal.',
-    joinOk: 'Erledigt. Du hörst von uns, wenn er startet.',
+    joinOk: 'Danke! Wir schreiben dir, sobald er verfügbar ist.',
     orFollow: 'Oder verfolge es hier:',
     follow: 'Folgen auf',
     realH: 'Das ist das Gerät.',
@@ -297,6 +297,7 @@ h2{font-size:clamp(1.85rem,6.6vw,2.7rem);line-height:1.08;letter-spacing:-.035em
 .done{display:none;margin-top:18px;padding:16px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
 .counted .done{display:block}
 .done p{font-size:.95rem;color:var(--soft)}
+.done>p:first-child{color:var(--text);font-weight:650}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .join{margin-top:12px}
 .jrow{display:flex;gap:8px}
