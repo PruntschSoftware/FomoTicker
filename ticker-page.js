@@ -41,7 +41,6 @@ export const TICKER_T = {
     joinLabel: 'Email address',
     joinPh: 'you@example.com',
     joinBtn: 'Notify me',
-    joinNote: 'Optional. Only for the launch announcement. No newsletter, never passed on.',
     joinBad: 'That does not look like an email address.',
     joinDown: 'That did not work. Try again in a moment.',
     joinOk: 'Done. You will hear from us when it launches.',
@@ -107,7 +106,7 @@ export const TICKER_T = {
       ['How often do prices update?', 'Every minute.'],
       ['Can I trade with it?', 'No. The ticker only displays prices. It has no connection to a broker and cannot place orders.'],
       ['Can I change my list later?', 'Yes. You open your list in the browser and add or remove stocks whenever you like.'],
-      ['Do I have to sign up for “I want one”?', 'No. The click is counted on its own. Afterwards you can leave your email to hear about the launch, but that is optional.'],
+      ['Do I have to sign up for “I want one”?', 'No. The click is counted on its own. Afterwards you can leave your email to hear about the launch.'],
     ],
     closeH: 'Want one on your desk?',
     photoAlt: 'E-paper stock ticker in a matte black case showing NVDA at 151.20, plus 1.26 percent',
@@ -149,7 +148,6 @@ export const TICKER_T = {
     joinLabel: 'E-Mail-Adresse',
     joinPh: 'du@beispiel.at',
     joinBtn: 'Bescheid geben',
-    joinNote: 'Freiwillig. Nur für die Ankündigung zum Start. Kein Newsletter, keine Weitergabe.',
     joinBad: 'Das sieht nicht nach einer E-Mail-Adresse aus.',
     joinDown: 'Das hat nicht geklappt. Versuch es gleich noch einmal.',
     joinOk: 'Erledigt. Du hörst von uns, wenn er startet.',
@@ -215,7 +213,7 @@ export const TICKER_T = {
       ['Wie oft werden die Kurse aktualisiert?', 'Jede Minute.'],
       ['Kann ich damit handeln?', 'Nein. Der Ticker zeigt nur Kurse an. Er ist mit keinem Broker verbunden und kann keine Orders aufgeben.'],
       ['Kann ich meine Liste später ändern?', 'Ja. Du öffnest deine Liste im Browser und fügst Werte hinzu oder entfernst sie, wann du willst.'],
-      ['Muss ich mich für „Will ich haben“ anmelden?', 'Nein. Der Klick wird für sich gezählt. Danach kannst du deine E-Mail-Adresse hinterlassen, um vom Start zu erfahren, aber das ist freiwillig.'],
+      ['Muss ich mich für „Will ich haben“ anmelden?', 'Nein. Der Klick wird für sich gezählt. Danach kannst du deine E-Mail-Adresse hinterlassen, um vom Start zu erfahren.'],
     ],
     closeH: 'Willst du einen auf deinem Schreibtisch?',
     photoAlt: 'E-Paper-Aktienticker im mattschwarzen Gehäuse, zeigt NVDA bei 151,20 und plus 1,26 Prozent',
@@ -309,9 +307,8 @@ h2{font-size:clamp(1.85rem,6.6vw,2.7rem);line-height:1.08;letter-spacing:-.035em
 .join button{flex:none;padding:12px 16px;border:0;border-radius:11px;background:var(--accent);color:var(--ink);font:700 .95rem/1.2 var(--font);cursor:pointer}
 .join button:disabled{opacity:.6;cursor:default}
 .join .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.jnote{margin-top:8px;font-size:.8rem;color:var(--muted)}
 .jmsg{min-height:1.2em;margin-top:6px;font-size:.88rem;color:var(--soft)}
-.joined .join .jrow,.joined .join .jnote{display:none}
+.joined .join .jrow{display:none}
 .joined .jmsg{color:var(--accent)}
 .orf{margin-top:14px;font-size:.88rem;color:var(--muted)}
 .links a{flex:1 1 30%;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 8px;border-radius:11px;color:#fff;text-decoration:none;font-weight:650;font-size:.9rem}
@@ -600,7 +597,6 @@ export function buyParts(cfg, L) {
   const join = `<form class="join" novalidate>
         <div class="jrow"><input type="email" name="email" inputmode="email" autocomplete="email" maxlength="254" required placeholder="${esc(L.joinPh)}" aria-label="${esc(L.joinLabel)}"><button type="submit">${esc(L.joinBtn)}</button></div>
         <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <p class="jnote">${esc(L.joinNote)}</p>
         <p class="jmsg" aria-live="polite"></p>
       </form>`;
   const done = `<div class="done"><p>${esc(L.thanksText)}</p>${join}${links ? `<p class="orf">${esc(L.orFollow)}</p>${links}` : ''}</div>`;
