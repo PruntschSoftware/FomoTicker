@@ -34,6 +34,7 @@ export const TICKER_T = {
     searchDown: 'Search is not reachable right now. Try again in a moment.',
     price: 'Planned price',
     priceValue: '€44.99',
+    priceSub: '≈ $49 · plus shipping',
     want: 'I want one',
     counted: 'Counted. Thank you.',
     wantNote: 'No sign-up needed. The click is counted on its own.',
@@ -56,7 +57,7 @@ export const TICKER_T = {
       ['Updates', 'Every minute'],
       ['Power', 'Built-in rechargeable battery, charges over USB-C'],
       ['Setup', 'In your phone’s browser. No app, no account'],
-      ['Planned price', '€44.99'],
+      ['Planned price', '€44.99 (about $49), plus shipping'],
     ],
     stepsH: 'Set up in three steps',
     steps: [
@@ -95,7 +96,7 @@ export const TICKER_T = {
     moreH: 'Read more',
     faqH: 'Questions',
     faq: [
-      ['Can I buy it yet?', 'Not yet. If enough people click “I want one”, the first small batch gets built. The planned price is €44.99.'],
+      ['Can I buy it yet?', 'Not yet. If enough people click “I want one”, the first small batch gets built. The planned price is €44.99 (about $49), plus shipping.'],
       ['When will it ship?', 'There is no date yet. The first batch is only built once enough people want one. Until then there is nothing to order and nothing to pay.'],
       ['What exactly does the display show?', 'The ticker symbol, the current price and the change on the day in percent. No charts, no news.'],
       ['Which stocks does it show?', 'US and European stocks and ETFs. You search by name, ticker, ISIN or WKN and build your own list of up to 10.'],
@@ -141,6 +142,7 @@ export const TICKER_T = {
     searchDown: 'Die Suche ist gerade nicht erreichbar. Versuch es gleich noch einmal.',
     price: 'Geplanter Preis',
     priceValue: '44,99 €',
+    priceSub: 'zzgl. Versand',
     want: 'Will ich haben',
     counted: 'Gezählt. Danke.',
     wantNote: 'Keine Anmeldung nötig. Der Klick wird für sich gezählt.',
@@ -163,7 +165,7 @@ export const TICKER_T = {
       ['Aktualisierung', 'Jede Minute'],
       ['Strom', 'Eingebauter Akku, Laden über USB-C'],
       ['Einrichtung', 'Im Browser am Handy. Ohne App, ohne Konto'],
-      ['Geplanter Preis', '44,99 €'],
+      ['Geplanter Preis', '44,99 €, zzgl. Versand'],
     ],
     stepsH: 'In drei Schritten eingerichtet',
     steps: [
@@ -202,7 +204,7 @@ export const TICKER_T = {
     moreH: 'Mehr dazu',
     faqH: 'Fragen',
     faq: [
-      ['Kann ich ihn schon kaufen?', 'Noch nicht. Wenn genug Leute auf „Will ich haben“ klicken, wird die erste kleine Charge gebaut. Der geplante Preis ist 44,99 €.'],
+      ['Kann ich ihn schon kaufen?', 'Noch nicht. Wenn genug Leute auf „Will ich haben“ klicken, wird die erste kleine Charge gebaut. Der geplante Preis ist 44,99 €, zzgl. Versand.'],
       ['Wann wird er geliefert?', 'Einen Termin gibt es noch nicht. Die erste Charge wird erst gebaut, wenn genug Leute einen wollen. Bis dahin gibt es nichts zu bestellen und nichts zu bezahlen.'],
       ['Was genau zeigt das Display?', 'Das Börsenkürzel, den aktuellen Kurs und die Tagesänderung in Prozent. Keine Charts, keine Nachrichten.'],
       ['Welche Aktien zeigt er?', 'Aktien und ETFs aus den USA und Europa. Du suchst nach Name, Kürzel, ISIN oder WKN und stellst dir deine eigene Liste mit bis zu 10 Werten zusammen.'],
@@ -286,6 +288,9 @@ h2{font-size:clamp(1.85rem,6.6vw,2.7rem);line-height:1.08;letter-spacing:-.035em
   .heroText{grid-area:text;align-self:end}.media{grid-area:media}.hero .buy{grid-area:buy;align-self:start}
 }
 .price{display:flex;align-items:baseline;gap:10px;color:var(--muted);font-size:.95rem}
+.price{flex-wrap:wrap;row-gap:4px}
+.price>span:first-child{white-space:nowrap}
+.price .ps{flex-basis:100%;font-size:.85rem}
 .price b{font-size:1.95rem;line-height:1;color:var(--text);font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .want{display:block;width:100%;margin-top:14px;padding:17px 26px;border:0;border-radius:14px;background:var(--accent);color:var(--ink);
   font:750 1.1rem/1.2 var(--font);letter-spacing:-.01em;cursor:pointer;box-shadow:0 12px 32px -8px rgba(46,229,157,.5);transition:transform .12s,box-shadow .12s}
@@ -602,7 +607,7 @@ export function buyParts(cfg, L) {
       </form>`;
   const done = `<div class="done"><p>${esc(L.thanksText)}</p>${join}${links ? `<p class="orf">${esc(L.orFollow)}</p>${links}` : ''}</div>`;
   const buy = `<div class="buy">
-      <p class="price"><span>${esc(L.price)}</span> <b>${esc(L.priceValue)}</b></p>
+      <p class="price"><span>${esc(L.price)}</span> <b>${esc(L.priceValue)}</b>${L.priceSub ? ` <span class="ps">${esc(L.priceSub)}</span>` : ''}</p>
       <button class="want" type="button" data-want>${esc(L.want)}</button>
       <p class="note">${esc(L.wantNote)}</p>
       ${done}
