@@ -376,7 +376,7 @@ export function createApp({ cfg, pool, quotes, series = null, directory = null, 
       german: t.lang_de || 0, // Aufrufe der deutschen Fassung
       tries: t.try || 0, // eigene Aktie auf dem Display ausprobiert
       waitlist: await waitlistCount(pool).catch(() => 0), // E-Mail-Adressen auf der Warteliste
-      pages: { home: t.view_p_home || 0, how: t.view_p_how || 0, desk: t.view_p_desk || 0, gift: t.view_p_gift || 0 }, // Aufrufe je Seite (inkl. Wechsel zwischen den Seiten)
+      pages: { home: t.view_p_home || 0, how: t.view_p_how || 0, desk: t.view_p_desk || 0, gift: t.view_p_gift || 0, display: t.view_p_display || 0 }, // Aufrufe je Seite (inkl. Wechsel zwischen den Seiten)
       site: cfg.ticker?.url || '', // Adresse der Produktseite (für "dieses Gerät nicht mitzählen" im Dashboard)
     };
     return {

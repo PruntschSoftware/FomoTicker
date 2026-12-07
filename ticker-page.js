@@ -65,7 +65,7 @@ export const TICKER_T = {
       'Open your list in the browser and add your stocks. Search by name, ticker, ISIN or WKN.',
       'Put it on your desk. It keeps itself up to date.',
     ],
-    nav: { home: 'Ticker', how: 'How it works', desk: 'Desk guide', gift: 'Gift idea' },
+    nav: { home: 'Ticker', how: 'How it works', display: 'Ticker displays', desk: 'Desk guide', gift: 'Gift idea' },
     navLabel: 'Pages',
     showH: 'What the display shows',
     showP: 'Three things, large enough to read at a glance.',
@@ -173,7 +173,7 @@ export const TICKER_T = {
       'Öffne deine Liste im Browser und füge deine Aktien hinzu. Suche nach Name, Kürzel, ISIN oder WKN.',
       'Stell ihn auf den Schreibtisch. Er hält sich selbst aktuell.',
     ],
-    nav: { home: 'Ticker', how: 'So funktioniert er', desk: 'Ratgeber', gift: 'Geschenkidee' },
+    nav: { home: 'Ticker', how: 'So funktioniert er', display: 'Ticker-Displays', desk: 'Ratgeber', gift: 'Geschenkidee' },
     navLabel: 'Seiten',
     showH: 'Was das Display zeigt',
     showP: 'Drei Dinge, groß genug für einen Blick.',
@@ -559,7 +559,7 @@ if ('IntersectionObserver' in window) {
 }
 `;
 
-export const PAGE_IDS = ['home', 'how', 'desk', 'gift'];
+export const PAGE_IDS = ['home', 'how', 'display', 'desk', 'gift'];
 
 /** Navigation über alle Seiten; urls.pages = { home, how, desk, gift } in der Sprache der Seite */
 export function siteNav(L, urls, current) {

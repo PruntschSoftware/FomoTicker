@@ -311,7 +311,7 @@ async function load() {
       ...(s.ticker ? (() => { const t = s.ticker, c = t.clicks.tiktok + t.clicks.instagram + t.clicks.youtube; return [
         ['Ticker-Seite: Aufrufe', t.views, 'Suche ' + (t.fromSearch || 0) + ' · Social ' + (t.fromSocial || 0) + ' · Watchlist ' + ((t.fromPopup || 0) + (t.fromBar || 0)) + ' · direkt ' + Math.max(0, t.views - (t.fromSearch || 0) - (t.fromSocial || 0) - (t.fromPopup || 0) - (t.fromBar || 0))],
         ['Ticker: E-Mail-Warteliste', t.waitlist || 0, 'Adressen für die Startankündigung · CSV unten'],
-        ['Ticker: Unterseiten', (t.pages ? t.pages.how + t.pages.desk + t.pages.gift : 0), t.pages ? 'So funktioniert er ' + t.pages.how + ' · Ratgeber ' + t.pages.desk + ' · Geschenk ' + t.pages.gift + ' · Startseite ' + t.pages.home : ''],
+        ['Ticker: Unterseiten', (t.pages ? t.pages.how + t.pages.desk + t.pages.gift + (t.pages.display || 0) : 0), t.pages ? 'So funktioniert er ' + t.pages.how + ' · Displays ' + (t.pages.display || 0) + ' · Ratgeber ' + t.pages.desk + ' · Geschenk ' + t.pages.gift + ' · Startseite ' + t.pages.home : ''],
         ['Ticker: will ich haben', t.wants, 'Ziel 50 · ' + (t.views ? Math.round((t.wants / t.views) * 100) + ' % von ' + t.views + ' Aufrufen' : 'noch keine Aufrufe') + ' · Social-Klicks ' + c]]; })() : []),
     ].map(([l, v, sub]) => '<div class="kpi"><span class="l">' + l + '</span><span class="v">' + v + '</span><span class="s">' + esc(sub) + '</span></div>').join('');
     last = s.daily || [];
