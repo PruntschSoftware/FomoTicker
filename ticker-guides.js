@@ -27,6 +27,8 @@ export const GUIDES = {
         ['h2', 'What is on the screen'],
         ['p', 'The display shows three things: the ticker symbol on the left, the current price in large digits and the change on the day in percent. There are no menus, no charts and no headlines.'],
         ['pair', 'When the price moves, only the numbers are redrawn. Everything else on the screen stays as it is.'],
+        ['h2', 'Portfolio mode'],
+        ['p', 'Add or import your whole portfolio, and the display shows your total net worth instead of a single stock. It updates every minute, like every other price.'],
         ['h2', 'Setup in the browser'],
         ['ol', [
           'Connect the ticker to your Wi-Fi. It fetches its prices over that connection.',
@@ -55,6 +57,8 @@ export const GUIDES = {
         ['h2', 'Was auf dem Display steht'],
         ['p', 'Das Display zeigt drei Dinge: links das Börsenkürzel, daneben den aktuellen Kurs in großen Ziffern und darunter die Tagesänderung in Prozent. Es gibt keine Menüs, keine Charts und keine Schlagzeilen.'],
         ['pair', 'Ändert sich der Kurs, werden nur die Zahlen neu gezeichnet. Alles andere auf dem Display bleibt, wie es ist.'],
+        ['h2', 'Portfolio-Modus'],
+        ['p', 'Trag dein ganzes Depot ein oder importier es, und das Display zeigt dein Gesamtvermögen statt eines einzelnen Kurses. Es aktualisiert sich jede Minute, wie jeder andere Kurs.'],
         ['h2', 'Einrichtung im Browser'],
         ['ol', [
           'Verbinde den Ticker mit deinem WLAN. Darüber holt er seine Kurse.',
@@ -203,6 +207,7 @@ export const GUIDES = {
         ['h2', 'Your prices, always in view'],
         ['p', '{name} shows the symbol, the price and the change on the day for up to 10 stocks and ETFs from the US and Europe, on a 2.9-inch e-paper display. Prices update every minute, on their own.'],
         ['pair', 'When the price moves, only the numbers change.'],
+        ['p', 'Portfolio mode goes one step further: add or import your whole portfolio, and the display shows your total net worth instead of a single stock.'],
         ['h2', 'Why e-paper beats a glowing screen'],
         ['ul', [
           'No backlight: it reflects the light in the room like a printed page. Sharp in daylight, dark at night.',
@@ -233,6 +238,7 @@ export const GUIDES = {
         ['h2', 'Deine Kurse, immer im Blick'],
         ['p', 'Der {name} zeigt Kürzel, Kurs und Tagesänderung für bis zu 10 Aktien und ETFs aus den USA und Europa, auf einem 2,9-Zoll-E-Paper-Display. Die Kurse aktualisieren sich jede Minute von selbst.'],
         ['pair', 'Ändert sich der Kurs, ändern sich nur die Zahlen.'],
+        ['p', 'Der Portfolio-Modus geht noch einen Schritt weiter: Trag dein ganzes Depot ein oder importier es, und das Display zeigt dein Gesamtvermögen statt eines einzelnen Kurses.'],
         ['h2', 'Warum E-Paper besser ist als ein leuchtender Bildschirm'],
         ['ul', [
           'Keine Beleuchtung: Es reflektiert das Licht im Raum wie eine gedruckte Seite. Scharf bei Tageslicht, dunkel in der Nacht.',

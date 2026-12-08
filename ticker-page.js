@@ -57,6 +57,7 @@ export const TICKER_T = {
       ['Updates', 'Every minute'],
       ['Power', 'Built-in rechargeable battery, charges over USB-C'],
       ['Setup', 'In your phone’s browser. No app, no account'],
+      ['Portfolio mode', 'Shows your total net worth instead of a single stock'],
       ['Planned price', '€44.99 (about $49), plus shipping'],
     ],
     stepsH: 'Set up in three steps',
@@ -76,6 +77,10 @@ export const TICKER_T = {
     ],
     showNote: 'When the price moves, only the numbers are redrawn. The rest of the screen stays still.',
     showAlt2: 'The same ticker a little later: NVDA at 150.66, plus 0.90 percent',
+    pmH: 'Portfolio mode',
+    pmP: 'Add or import your whole portfolio, and the display shows your total net worth instead of a single stock. It updates every minute, like every other price.',
+    pmSym: 'TOTAL', pmVal: '48,210', pmChg: '+0.84 %',
+    pmCap: 'Example display in portfolio mode',
     whoH: 'Made for',
     who: [
       ['The office desk', 'Next to the monitor, the price is there when you look up. The phone stays in your pocket.'],
@@ -99,6 +104,7 @@ export const TICKER_T = {
       ['Can I buy it yet?', 'Not yet. If enough people click “I want one”, the first small batch gets built. The planned price is €44.99 (about $49), plus shipping.'],
       ['When will it ship?', 'There is no date yet. The first batch is only built once enough people want one. Until then there is nothing to order and nothing to pay.'],
       ['What exactly does the display show?', 'The ticker symbol, the current price and the change on the day in percent. No charts, no news.'],
+      ['What is portfolio mode?', 'You add or import your whole portfolio, and the display shows your total net worth instead of a single stock. It updates every minute.'],
       ['Which stocks does it show?', 'US and European stocks and ETFs. You search by name, ticker, ISIN or WKN and build your own list of up to 10.'],
       ['Does it show European stocks in euros?', 'Yes. For many stocks and ETFs you can pick a German trading venue instead of the US listing. Those prices are in euros.'],
       ['Do I need an app?', 'No. You set it up once in your browser. After that the ticker runs on its own.'],
@@ -165,6 +171,7 @@ export const TICKER_T = {
       ['Aktualisierung', 'Jede Minute'],
       ['Strom', 'Eingebauter Akku, Laden über USB-C'],
       ['Einrichtung', 'Im Browser am Handy. Ohne App, ohne Konto'],
+      ['Portfolio-Modus', 'Zeigt dein Gesamtvermögen statt eines einzelnen Kurses'],
       ['Geplanter Preis', '44,99 €, zzgl. Versand'],
     ],
     stepsH: 'In drei Schritten eingerichtet',
@@ -184,6 +191,10 @@ export const TICKER_T = {
     ],
     showNote: 'Ändert sich der Kurs, werden nur die Zahlen neu gezeichnet. Der Rest des Displays bleibt ruhig.',
     showAlt2: 'Derselbe Ticker etwas später: NVDA bei 150,66 und plus 0,90 Prozent',
+    pmH: 'Portfolio-Modus',
+    pmP: 'Trag dein ganzes Depot ein oder importier es, und das Display zeigt dein Gesamtvermögen statt eines einzelnen Kurses. Es aktualisiert sich jede Minute, wie jeder andere Kurs.',
+    pmSym: 'DEPOT', pmVal: '48.210', pmChg: '+0,84 %',
+    pmCap: 'Beispielanzeige im Portfolio-Modus',
     whoH: 'Gemacht für',
     who: [
       ['Den Schreibtisch im Büro', 'Neben dem Monitor ist der Kurs da, wenn du aufschaust. Das Handy bleibt in der Tasche.'],
@@ -207,6 +218,7 @@ export const TICKER_T = {
       ['Kann ich ihn schon kaufen?', 'Noch nicht. Wenn genug Leute auf „Will ich haben“ klicken, wird die erste kleine Charge gebaut. Der geplante Preis ist 44,99 €, zzgl. Versand.'],
       ['Wann wird er geliefert?', 'Einen Termin gibt es noch nicht. Die erste Charge wird erst gebaut, wenn genug Leute einen wollen. Bis dahin gibt es nichts zu bestellen und nichts zu bezahlen.'],
       ['Was genau zeigt das Display?', 'Das Börsenkürzel, den aktuellen Kurs und die Tagesänderung in Prozent. Keine Charts, keine Nachrichten.'],
+      ['Was ist der Portfolio-Modus?', 'Du trägst dein ganzes Depot ein oder importierst es, und das Display zeigt dein Gesamtvermögen statt eines einzelnen Kurses. Es aktualisiert sich jede Minute.'],
       ['Welche Aktien zeigt er?', 'Aktien und ETFs aus den USA und Europa. Du suchst nach Name, Kürzel, ISIN oder WKN und stellst dir deine eigene Liste mit bis zu 10 Werten zusammen.'],
       ['Zeigt er europäische Aktien in Euro?', 'Ja. Bei vielen Aktien und ETFs kannst du statt der US-Börse einen deutschen Handelsplatz wählen. Diese Kurse sind in Euro.'],
       ['Brauche ich eine App?', 'Nein. Du richtest ihn einmal im Browser ein. Danach läuft der Ticker von allein.'],
@@ -331,6 +343,13 @@ h2{font-size:clamp(1.85rem,6.6vw,2.7rem);line-height:1.08;letter-spacing:-.035em
 .feats,.try,.specs,.steps,.faq,.show,.who,.cmp,.more{padding-top:8px;padding-bottom:64px}
 @media(min-width:960px){.feats,.try,.specs,.steps,.faq,.show,.who,.cmp,.more{padding-bottom:104px}}
 .lead{margin-top:10px;color:var(--soft);max-width:56ch}
+.pm{padding-top:8px;padding-bottom:64px}
+@media(min-width:960px){.pm{padding-bottom:104px}}
+.pmCard{display:grid;gap:24px;padding:26px 20px;border-radius:24px;background:radial-gradient(120% 90% at 100% 0%,rgba(46,229,157,.16),transparent 60%),var(--panel);box-shadow:inset 0 0 0 1px rgba(46,229,157,.28)}
+@media(min-width:960px){.pmCard{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;padding:56px}}
+.pmCard .k{display:inline-block;margin-bottom:10px;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;font-weight:650;color:var(--accent)}
+.pmCard>div>p{margin-top:10px;color:var(--soft)}
+.pmCard figure{margin:0}
 .showGrid{display:grid;gap:22px;margin-top:26px}
 @media(min-width:960px){.showGrid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center;margin-top:40px}}
 .pair{display:grid;gap:10px;margin:0}
@@ -723,6 +742,23 @@ ${siteHeader(L, name, urls, 'home', lang)}
       <figcaption>${esc(L.showNote)}</figcaption>
     </figure>
     <ul class="keys">${L.show.map(([t, d]) => `<li><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('')}</ul>
+  </div>
+</section>
+
+<section class="wrap pm">
+  <div class="pmCard">
+    <div>
+      <span class="k">${esc(L.generic)}</span>
+      <h2>${esc(L.pmH)}</h2>
+      <p>${esc(L.pmP)}</p>
+    </div>
+    <figure>
+      <div class="dev" role="img" aria-label="${esc(L.pmCap)}"><div class="epd">
+        <div class="sym" style="font-size:7.2cqw">${esc(L.pmSym)}</div>
+        <div class="val"><div class="p">${esc(L.pmVal)}</div><div class="c">${esc(L.pmChg)}</div></div>
+      </div></div>
+      <figcaption class="tag">${esc(L.pmCap)}</figcaption>
+    </figure>
   </div>
 </section>
 
