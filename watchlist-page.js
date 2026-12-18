@@ -624,7 +624,6 @@ export function watchlistPage(cfg, { code, max, lang = 'en' }) {
   <div class="help">${esc(L.venueHelp)}</div>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-${tickerPopup(cfg, L)}
 <script nonce="${NONCE}">(${client.toString()})(${data});</script>
 </body>
 </html>`;
